@@ -1,0 +1,1569 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* The page frame. Colours, sizes, durations and easings come from the vendored
+   tokens (/brand/tokens.css) and nowhere else: no colour literals here. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-family-sans);
+  font-weight: var(--font-weight-text);
+  font-size: var(--font-scale-body-size);
+  line-height: var(--font-scale-body-line-height);
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+main {
+  flex: 1 0 auto;
+  padding-block: var(--spacing-12);
+  /* The hero's grid lines sit at z-index -1 inside this stacking context. */
+  isolation: isolate;
+}
+
+/* The ledger pages (Contact, Blog) run their sections edge to edge. */
+main.flush {
+  padding-block: 0;
+}
+
+/* Layout: one container, a generous but bounded width. Running text stays
+   near 70 characters. */
+.wrap {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: var(--spacing-4);
+}
+
+main p,
+main ul,
+main ol {
+  max-width: 70ch;
+}
+
+h1,
+h2,
+h3 {
+  /* Headings never hyphenate (body text does); a long word may still break
+     as a last resort. */
+  hyphens: manual;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+  font-weight: var(--font-weight-display);
+  margin: 0 0 var(--spacing-4);
+}
+
+h1 {
+  font-size: var(--font-scale-h1-size);
+  line-height: var(--font-scale-h1-line-height);
+  letter-spacing: var(--font-scale-h1-tracking);
+}
+
+a {
+  color: var(--color-accent-text);
+  text-underline-offset: 0.2em;
+}
+
+/* Focus: a 2px ring in the focus token on every interactive element. */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+main:focus {
+  outline: none;
+}
+
+/* Skip link: first tab stop, off-screen until focused. */
+.skip {
+  position: absolute;
+  top: var(--spacing-2);
+  left: var(--spacing-4);
+  z-index: 10;
+  padding: var(--spacing-2) var(--spacing-4);
+  background: var(--color-card);
+  color: var(--color-fg);
+  font-weight: var(--font-weight-display);
+  transform: translateY(-250%);
+}
+
+.skip:focus-visible {
+  transform: none;
+}
+
+/* Header: logo row, then nav and language switch; one row from 48rem. */
+.site-header {
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--spacing-6);
+  padding-block: var(--spacing-2);
+}
+
+.brand {
+  flex: 0 0 100%;
+  display: inline-block;
+  line-height: 0;
+  padding-block: var(--spacing-2);
+}
+
+.logo {
+  display: block;
+  height: 2rem;
+  width: auto;
+}
+
+/* Theme-aware lockup: ink on light, paper on dark; all three theme states
+   (OS preference, data-theme="light", data-theme="dark"). */
+.for-dark {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .for-light {
+    display: none;
+  }
+
+  :root:not([data-theme="light"]) .for-dark {
+    display: block;
+  }
+}
+
+:root[data-theme="dark"] .for-light {
+  display: none;
+}
+
+:root[data-theme="dark"] .for-dark {
+  display: block;
+}
+
+:root[data-theme="light"] .for-light {
+  display: block;
+}
+
+:root[data-theme="light"] .for-dark {
+  display: none;
+}
+
+nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--spacing-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+nav a {
+  display: inline-block;
+  padding-block: var(--spacing-3);
+  color: var(--color-fg);
+  text-decoration: none;
+}
+
+nav a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent-fill);
+  text-decoration-thickness: 2px;
+}
+
+nav a[aria-current="page"],
+.primary a[aria-current="true"],
+.footer-links a[aria-current="true"] {
+  font-weight: var(--font-weight-display);
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent-fill);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+}
+
+.primary {
+  flex: 1 1 auto;
+}
+
+.lang-switch a {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-scale-small-size);
+  letter-spacing: var(--font-scale-label-tracking);
+  color: var(--color-muted);
+}
+
+.lang-switch a[aria-current="true"] {
+  color: var(--color-fg);
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent-fill);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+}
+
+@media (min-width: 48rem) {
+  .wrap {
+    padding-inline: var(--spacing-8);
+  }
+
+  .brand {
+    flex: 0 0 auto;
+  }
+
+  .primary {
+    margin-inline-start: auto;
+    flex: 0 1 auto;
+  }
+}
+
+/* Header on phones: two navigation links and the language switch fit on one
+   row with the logo from 22.5rem (360 px): the logo grows, the navigation and
+   the switch follow on its right, in document order, with 0.75rem gaps (the
+   two between the parts and the one between the links). Widest language
+   (English) at 360 px, from a rendered page at 414 px: the parts need about
+   330 px with 1 rem gaps, so about 318 px with 0.75 rem gaps, of the 328 px
+   the row has (360 px less 2 x 16 px padding): about 10 px spare. German is
+   narrower. */
+@media (max-width: 47.99rem) {
+  .brand {
+    flex: 1 1 auto;
+  }
+
+  .primary {
+    flex: 0 0 auto;
+  }
+
+  .primary ul {
+    column-gap: var(--spacing-3);
+  }
+}
+
+@media (min-width: 22.5rem) and (max-width: 47.99rem) {
+  .bar {
+    column-gap: var(--spacing-3);
+  }
+}
+
+/* Below 22.5rem the three do not fit without touching: the logo and the
+   language switch on row one, the navigation alone on row two. */
+@media (max-width: 22.49rem) {
+  .bar > .lang-switch {
+    order: 2;
+  }
+
+  .bar > .primary {
+    order: 3;
+    flex: 0 0 100%;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .primary a {
+    font-size: var(--font-scale-small-size);
+  }
+}
+
+/* Footer */
+.site-footer {
+  border-top: 1px solid var(--color-rule);
+  padding-block: var(--spacing-8);
+  font-size: var(--font-scale-small-size);
+  line-height: var(--font-scale-small-line-height);
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--spacing-8);
+  row-gap: var(--spacing-2);
+}
+
+.footer-contact {
+  margin: 0;
+  padding-block: var(--spacing-3);
+}
+
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--spacing-6);
+  margin-top: var(--spacing-4);
+  padding-top: var(--spacing-2);
+  border-top: 1px solid var(--color-rule);
+  color: var(--color-muted);
+}
+
+.bottom p {
+  margin: 0;
+}
+
+/* Slim footer (decision 59): no tagline and no repeated navigation. The legal
+   links, the address and LinkedIn sit on one row, then the company line; from
+   64rem the company line moves to the right of that row. */
+.bc-footer {
+  padding-block: var(--spacing-4);
+}
+
+.bc-footer .footer-links {
+  align-items: center;
+  column-gap: var(--spacing-6);
+  row-gap: 0;
+}
+
+.bc-footer .footer-links ul {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--spacing-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bc-footer .footer-contact {
+  padding: 0;
+}
+
+.bc-footer .footer-links a {
+  display: inline-block;
+  padding-block: var(--spacing-3);
+}
+
+.bc-footer nav a {
+  color: var(--color-fg);
+}
+
+.bc-footer .bottom {
+  margin-top: var(--spacing-2);
+}
+
+@media (min-width: 64rem) {
+  .bc-footer .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: var(--spacing-8);
+  }
+
+  .bc-footer .bottom {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+}
+
+/* Chamfered button (a mailto link styled as a button). The focus ring lives on
+   the wrapper as a drop-shadow, because clip-path would clip an outline. */
+.btn-wrap {
+  display: inline-block;
+}
+
+.btn {
+  --c: var(--chamfer-md);
+
+  position: relative;
+  display: inline-block;
+  padding: var(--spacing-3) var(--spacing-6);
+  background: var(--color-accent-fill);
+  color: var(--color-on-accent);
+  font-weight: var(--font-weight-display);
+  text-decoration: none;
+  /* A label wraps at spaces only ("Git-Hub" at 320 px). */
+  hyphens: manual;
+  transition: transform var(--duration-press) var(--ease-settle);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--c)) 0,
+    100% var(--c),
+    100% 100%,
+    var(--c) 100%,
+    0 calc(100% - var(--c))
+  );
+}
+
+.btn-wrap :focus-visible {
+  outline: none;
+}
+
+.btn-wrap:has(:focus-visible) {
+  filter: drop-shadow(2px 0 0 var(--color-bg)) drop-shadow(-2px 0 0 var(--color-bg))
+    drop-shadow(0 2px 0 var(--color-bg)) drop-shadow(0 -2px 0 var(--color-bg))
+    drop-shadow(3px 0 0 var(--color-focus)) drop-shadow(-3px 0 0 var(--color-focus))
+    drop-shadow(0 3px 0 var(--color-focus)) drop-shadow(0 -3px 0 var(--color-focus));
+}
+
+/* Hover darkens the fill: an overlay fades in (opacity only), so no colour or
+   layout property is animated. */
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-on-accent);
+  opacity: 0;
+  transition: opacity var(--duration-instant) var(--ease-out);
+}
+
+.btn:hover::before {
+  opacity: 0.15;
+}
+
+/* Press: scales to the press token while pressed and settles back. */
+.btn:active {
+  transform: scale(var(--press-scale));
+}
+
+/* Shared small pieces. */
+.fish-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.eyebrow {
+  font-family: var(--font-family-mono);
+  font-weight: var(--font-weight-mono);
+  font-size: var(--font-scale-label-size);
+  line-height: var(--font-scale-label-line-height);
+  letter-spacing: var(--font-scale-label-tracking);
+  text-transform: uppercase;
+  color: var(--color-accent-text);
+  /* Breaks at spaces and at the hyphen of a compound only, never inside a
+     word ("EIGE-NE"). */
+  hyphens: manual;
+  /* Even lines, so a line does not open on a lone "und" or end on one word. */
+  text-wrap: balance;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-4) var(--spacing-8);
+}
+
+.text-link {
+  font-weight: var(--font-weight-display);
+  padding-block: var(--spacing-3);
+}
+
+/* The 404 page keeps the plain hero: text, then the confused fish. */
+.notfound {
+  display: grid;
+  gap: var(--spacing-8);
+  align-items: center;
+  padding-block: var(--spacing-12);
+}
+
+.notfound-text > * {
+  margin-block: 0 var(--spacing-6);
+}
+
+.notfound-fish {
+  width: 10rem;
+}
+
+@media (min-width: 48rem) {
+  .notfound {
+    grid-template-columns: 1fr minmax(12rem, 20rem);
+  }
+
+  .notfound-fish {
+    width: 100%;
+  }
+}
+
+/* Chamfered surfaces: the ledger card and the confused fish's stage. */
+.ledger,
+.fish-stage {
+  --c: var(--chamfer-lg);
+
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--c)) 0,
+    100% var(--c),
+    100% 100%,
+    var(--c) 100%,
+    0 calc(100% - var(--c))
+  );
+}
+
+/* Single-column grids never grow past the viewport: long German words wrap
+   instead of widening the page. */
+.hero-grid,
+.split {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.note-list {
+  max-width: none;
+}
+
+/* The visible grid behind the page heroes: hairline columns (4 on phones, 12
+   from 48rem). Decoration only, about 1.3:1. */
+.gridlines {
+  position: relative;
+}
+
+.gridlines::before {
+  content: "";
+  position: absolute;
+  inset: 0 var(--spacing-4);
+  z-index: -1;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--color-rule) 0 1px,
+    transparent 1px calc(100% / 4)
+  );
+  border-right: 1px solid var(--color-rule);
+  opacity: 0.55;
+}
+
+@media (min-width: 48rem) {
+  .gridlines::before {
+    inset-inline: var(--spacing-8);
+    background-image: repeating-linear-gradient(
+      to right,
+      var(--color-rule) 0 1px,
+      transparent 1px calc(100% / 12)
+    );
+  }
+}
+
+/* Home, the business card (decision 59, layout B "Steckbrief"): the statement
+   on the left, the fact sheet on the right, in the middle of the screen
+   between header and footer. The grid lines up with the hairline grid behind it
+   (.gridlines draws 4 columns on phones, 12 from 48rem). */
+.bc-main {
+  display: grid;
+  align-content: center;
+  padding-block: var(--spacing-6) var(--spacing-8);
+}
+
+@media (min-width: 64rem) {
+  .bc-main {
+    padding-block: var(--spacing-6);
+  }
+}
+
+.bc-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--spacing-6);
+}
+
+@media (min-width: 48rem) {
+  .bc-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+.bc-h1 {
+  margin: 0;
+  font-size: var(--font-scale-h1-size);
+  line-height: var(--font-scale-h1-line-height);
+  letter-spacing: var(--font-scale-h1-tracking);
+  hyphens: manual;
+}
+
+@media (max-width: 22.49rem) {
+  .bc-h1 {
+    font-size: var(--font-scale-h2-size);
+    line-height: var(--font-scale-h2-line-height);
+  }
+}
+
+.bc-lede {
+  margin: 0;
+  max-width: 62ch;
+}
+
+/* A line of this paragraph is wide enough from 48rem to wrap at spaces only
+   (no "Ke-vin"); phones keep the site's automatic hyphenation. */
+@media (min-width: 48rem) {
+  .bc-lede {
+    hyphens: manual;
+  }
+}
+
+.b-text {
+  display: grid;
+  gap: var(--spacing-6);
+  align-content: start;
+  padding-top: var(--spacing-4);
+  min-width: 0;
+}
+
+.b-text > * {
+  margin: 0;
+}
+
+.b-text .bc-h1 {
+  border-top: 2px solid var(--color-fg);
+  padding-top: var(--spacing-4);
+}
+
+.b-sheet .stack dd {
+  hyphens: manual;
+}
+
+.b-sheet .stack dd a {
+  font-weight: var(--font-weight-display);
+}
+
+.b-sheet .stack .b-sheet-object {
+  margin: 0;
+  text-wrap: balance;
+  font-weight: normal;
+  font-size: var(--font-scale-small-size);
+  line-height: var(--font-scale-small-line-height);
+  color: var(--color-muted);
+}
+
+/* The foot line breaks at its separators and at spaces only, never inside a
+   word ("Amtsgericht"). */
+.b-sheet-foot {
+  margin: 0;
+  hyphens: manual;
+  font-size: var(--font-scale-small-size);
+}
+
+/* The button and its plain-text line, one unit; the contact link sits beside
+   it (or below, where the row wraps) from the button's top edge. */
+/* The eyebrow is a long sentence in a label: about 38 characters a line, so a
+   line never opens on a lone "und" and never ends on "EVM-" at any width. */
+.b-text .eyebrow {
+  max-width: 26em;
+}
+
+.b-text .actions {
+  align-items: flex-start;
+}
+
+.btn-stack {
+  display: grid;
+  justify-items: start;
+  gap: var(--spacing-2);
+  min-width: 0;
+}
+
+.btn-note {
+  margin: 0;
+  font-size: var(--font-scale-small-size);
+  line-height: var(--font-scale-small-line-height);
+  text-wrap: balance;
+  color: var(--color-muted);
+}
+
+@media (min-width: 48rem) {
+  .b-text {
+    grid-column: 1 / 13;
+  }
+
+  .b-sheet {
+    grid-column: 1 / 10;
+  }
+
+  .b-text .bc-h1 {
+    font-size: var(--font-scale-display-size);
+    letter-spacing: var(--font-scale-display-tracking);
+  }
+}
+
+@media (min-width: 64rem) {
+  .b-text {
+    grid-column: 1 / 8;
+  }
+
+  .b-sheet {
+    grid-column: 8 / 13;
+    grid-row: 1;
+  }
+}
+
+/* The product's name and the founder's name are never hyphenated by the
+   browser (a hyphen inside the product's name would set its last syllable
+   apart, wearenotabank `DEC-082` D2). The rest of the text keeps its
+   automatic hyphenation. */
+.nohy {
+  -webkit-hyphens: none;
+  hyphens: none;
+}
+
+/* A value that must not break inside: the register number. */
+.nobr {
+  white-space: nowrap;
+}
+
+/* The outbound marker after a link that leaves the site: a small diagonal
+   arrow, decoration only (the link text says where it goes). */
+.ext {
+  display: inline-block;
+  width: 0.75em;
+  height: 0.75em;
+  margin-inline-start: var(--spacing-2);
+  vertical-align: -0.02em;
+}
+
+/* Page hero (Contact, Blog): headline left, one card right from 64rem. */
+.hero {
+  padding-block: var(--spacing-8) var(--spacing-12);
+}
+
+.hero-grid {
+  display: grid;
+  gap: var(--spacing-8);
+  align-items: start;
+}
+
+.hero-text {
+  display: grid;
+  gap: var(--spacing-6);
+  padding-top: var(--spacing-4);
+  min-width: 0;
+}
+
+.hero-text > * {
+  margin: 0;
+}
+
+.hero-h1 {
+  font-size: var(--font-scale-h1-size);
+  line-height: var(--font-scale-h1-line-height);
+  hyphens: manual;
+}
+
+.hero-sub {
+  font-size: var(--font-scale-h3-size);
+  line-height: var(--font-scale-h3-line-height);
+  max-width: 40ch;
+  hyphens: manual;
+}
+
+/* The subline of a page hero is a size smaller on phones. */
+@media (max-width: 29.99rem) {
+  .hero-sub {
+    font-size: var(--font-scale-body-size);
+    line-height: var(--font-scale-body-line-height);
+  }
+
+    }
+
+@media (min-width: 48rem) {
+  .hero-h1 {
+    font-size: var(--font-scale-display-size);
+    /* h1, not display, line height: the underline needs room between lines. */
+    line-height: var(--font-scale-h1-line-height);
+    letter-spacing: var(--font-scale-display-tracking);
+  }
+}
+
+@media (min-width: 64rem) {
+  .hero-grid {
+    grid-template-columns: 7fr 5fr;
+    column-gap: calc(100% / 12);
+  }
+
+  .hero {
+    padding-block: var(--spacing-16) var(--spacing-24);
+  }
+
+  .hero--page {
+    padding-bottom: var(--spacing-16);
+  }
+}
+
+/* The ledger card: the fact sheet on Home, the checklist on Contact. */
+.ledger {
+  background: var(--color-card);
+  padding: var(--spacing-6);
+  display: grid;
+  gap: var(--spacing-4);
+  min-width: 0;
+}
+
+.ledger > * {
+  margin: 0;
+}
+
+.note + .note {
+  margin-top: var(--spacing-1);
+}
+
+.ledger-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  border-bottom: 2px solid var(--color-fg);
+  padding-bottom: var(--spacing-3);
+}
+
+.ledger-head > p,
+.ledger-head > h2 {
+  margin: 0;
+}
+
+.ledger-label {
+  /* An h2 for the outline that reads as the mono label. */
+  font-family: var(--font-family-mono);
+  font-weight: var(--font-weight-mono);
+  font-size: var(--font-scale-label-size);
+  line-height: var(--font-scale-label-line-height);
+  letter-spacing: var(--font-scale-label-tracking);
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.ledger-mark {
+  /* The mark sting (inline SVG, 120 units for a 64-unit mark): the box is the
+     mark's 2.5rem, the SVG overflows it by its padding. Without sting.js
+     arming it (JS off, reduced motion, arrived from this site) the animation
+     is off and the SVG's base styles are the resting mark. */
+  position: relative;
+  width: 2.5rem;
+  aspect-ratio: 1;
+  flex: none;
+  margin-block: calc(var(--spacing-1) * -1) 0;
+  color: var(--color-fg);
+}
+
+.ledger-mark svg {
+  position: absolute;
+  inset: -43.75%;
+  width: 187.5%;
+  height: 187.5%;
+}
+
+:root:not(.sting-play) .ledger-mark .cas-a {
+  animation: none;
+}
+
+.ledger-fish {
+  width: 5.5rem;
+  margin-block: -1rem -0.6rem;
+  flex: none;
+}
+
+/* The stack: label · value rows on the route line (square nodes), the fact
+   sheet's rows on Home. */
+.stack {
+  margin: 0;
+  padding: 0 0 0 var(--spacing-8);
+  position: relative;
+}
+
+.stack::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 1.2rem;
+  bottom: 2.4rem; /* ends at the last node (label over value) */
+  width: 2px;
+  background: var(--color-rule);
+  transform-origin: top;
+  animation: draw-y var(--duration-draw) var(--ease-draw) var(--duration-base) both;
+}
+
+.stack > div {
+  position: relative;
+  display: grid;
+  gap: var(--spacing-1);
+  padding-block: var(--spacing-3);
+  min-width: 0;
+}
+
+.stack > div + div {
+  border-top: 1px solid var(--color-rule);
+}
+
+/* Node: an outlined square. */
+.stack > div::before {
+  content: "";
+  position: absolute;
+  left: calc(-1 * var(--spacing-8));
+  top: calc(var(--spacing-3) + 0.1rem);
+  width: 12px;
+  height: 12px;
+  background: var(--color-card);
+  border: 2px solid var(--color-fg);
+}
+
+.stack dt {
+  font-family: var(--font-family-mono);
+  font-weight: var(--font-weight-mono);
+  font-size: var(--font-scale-label-size);
+  line-height: var(--font-scale-label-line-height);
+  letter-spacing: var(--font-scale-label-tracking);
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.stack dd {
+  margin: 0;
+  font-weight: var(--font-weight-display);
+  hyphens: manual;
+  min-width: 0;
+}
+
+/* From 30rem: label left in a fixed column, value right, on one baseline. */
+@media (min-width: 30rem) {
+  .stack > div {
+    grid-template-columns: 9rem minmax(0, 1fr);
+    column-gap: var(--spacing-4);
+    align-items: baseline;
+  }
+
+  .stack > div::before {
+    top: calc(var(--spacing-3) + 0.3rem);
+  }
+
+  .stack::before {
+    bottom: 1.6rem;
+  }
+}
+
+/* Plain sections: no card, just space and a hairline. */
+h2 {
+  font-size: var(--font-scale-h2-size);
+  line-height: var(--font-scale-h2-line-height);
+  letter-spacing: var(--font-scale-h2-tracking);
+}
+
+h3 {
+  font-size: var(--font-scale-h3-size);
+  line-height: var(--font-scale-h3-line-height);
+  letter-spacing: var(--font-scale-h3-tracking);
+}
+
+.sec {
+  padding-block: var(--spacing-16);
+  border-top: 1px solid var(--color-rule);
+}
+
+.sec--first {
+  border-top: 0;
+}
+
+.sec--first {
+  padding-top: var(--spacing-8);
+}
+
+.note {
+  margin-block: var(--spacing-4) 0;
+  color: var(--color-muted);
+  font-size: var(--font-scale-small-size);
+  line-height: var(--font-scale-small-line-height);
+}
+
+/* Split: the heading left, the body right (Contact's security section). */
+.split {
+  display: grid;
+  gap: var(--spacing-6);
+}
+
+.split-h2 {
+  margin: 0;
+}
+
+.split-body {
+  display: grid;
+  gap: var(--spacing-4);
+  max-width: 60ch;
+}
+
+.split-body > * {
+  margin: 0;
+}
+
+.split-lede {
+  font-size: var(--font-scale-h3-size);
+  line-height: var(--font-scale-h3-line-height);
+  hyphens: manual;
+}
+
+@media (max-width: 29.99rem) {
+  .split-lede {
+    font-size: var(--font-scale-body-size);
+    line-height: var(--font-scale-body-line-height);
+  }
+}
+
+@media (min-width: 64rem) {
+  .split {
+    grid-template-columns: 4fr 8fr;
+  }
+}
+
+.note-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc(var(--spacing-4) + 0.55em);
+  width: var(--spacing-3);
+  height: var(--spacing-1);
+  background: var(--color-accent-fill);
+}
+
+/* The body column does not stretch its rows. */
+.split-body {
+  align-content: start;
+}
+
+/* Contact: the ledger card holds the checklist. */
+.note-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.note-list li {
+  position: relative;
+  padding: var(--spacing-3) 0 var(--spacing-3) var(--spacing-6);
+  border-top: 1px solid var(--color-rule);
+}
+
+.note-list li::before {
+  top: calc(var(--spacing-3) + 0.7em);
+}
+
+.sec--last {
+  padding-bottom: var(--spacing-12);
+}
+
+.lede {
+  font-size: var(--font-scale-h3-size);
+  line-height: var(--font-scale-h3-line-height);
+}
+
+/* The German 404 headline holds one very long word ("davongeschwommen"), and
+   headings do not hyphenate: it steps down the type scale on narrow screens. */
+@media (max-width: 30rem) {
+  .h1-long {
+    font-size: var(--font-scale-h2-size);
+    line-height: var(--font-scale-h2-line-height);
+  }
+}
+
+@media (max-width: 22.5rem) {
+  .h1-long {
+    font-size: var(--font-scale-h3-size);
+    line-height: var(--font-scale-h3-line-height);
+  }
+}
+
+/* A light stage for the confused fish (its `?` is ink). */
+.fish-stage {
+  --c: var(--chamfer-lg);
+
+  padding: var(--spacing-6);
+  background: var(--color-primitive-on-amber-white);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--c)) 0,
+    100% var(--c),
+    100% 100%,
+    var(--c) 100%,
+    0 calc(100% - var(--c))
+  );
+}
+
+/* Stagger step of an element in its group, set in the markup as data-i="N"
+   (no style attribute, so the site needs no inline CSS). web/reveal.js sets
+   --i itself on scroll reveals. */
+[data-i="1"] {
+  --i: 1;
+}
+
+[data-i="2"] {
+  --i: 2;
+}
+
+[data-i="3"] {
+  --i: 3;
+}
+
+[data-i="4"] {
+  --i: 4;
+}
+
+[data-i="5"] {
+  --i: 5;
+}
+
+[data-i="6"] {
+  --i: 6;
+}
+
+/* Motion: transform and opacity only; durations and easings from the tokens.
+   Final states are the base styles, so removing the animation (reduced
+   motion) leaves everything in place. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--spacing-2));
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise {
+  animation: rise var(--duration-base) var(--ease-settle) both;
+  /* About 60 ms between lines: 0.6 x the instant token. */
+  animation-delay: calc(var(--i, 0) * var(--duration-instant) * 0.6);
+}
+
+/* The amber underline under the key phrase: drawn left to right once. */
+@keyframes draw {
+  from {
+    background-size: 0 0.12em;
+  }
+
+  to {
+    background-size: 100% 0.12em;
+  }
+}
+
+.mark {
+  /* An inline underline: the phrase wraps with the headline and every wrapped
+     line gets its own segment (box-decoration-break: clone). */
+  background-image: linear-gradient(
+    var(--color-accent-fill),
+    var(--color-accent-fill)
+  );
+  background-repeat: no-repeat;
+  /* The bar sits just under the baseline, not at the bottom of the font box
+     (which is below the descenders and runs into the next line). */
+  background-position: 0 calc(100% - 0.1em);
+  background-size: 100% 0.12em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  animation: draw var(--duration-draw) var(--ease-draw) both;
+  animation-delay: var(--duration-base);
+}
+
+/* The route line of the ledger draws top to bottom once on load. */
+@keyframes draw-y {
+  from {
+    transform: scaleY(0);
+  }
+
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* Reveal on scroll: only when reveal.js runs and motion is allowed does it add
+   .reveal-on to <html>, and only then are .reveal elements hidden; it adds
+   .is-in once as each enters view. Without JavaScript they are plain content. */
+:root.reveal-on .reveal {
+  opacity: 0;
+  transform: translateY(var(--spacing-2));
+}
+
+:root.reveal-on .reveal.is-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--duration-base) var(--ease-settle),
+    transform var(--duration-base) var(--ease-settle);
+  /* About 60 ms between siblings: 0.6 x the instant token. */
+  transition-delay: calc(var(--i, 0) * var(--duration-instant) * 0.6);
+}
+
+@media print {
+  :root.reveal-on .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .mark,
+  .stack::before {
+    animation: none;
+  }
+
+  :root.reveal-on .reveal,
+  :root.reveal-on .reveal.is-in {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .btn,
+  .btn::before {
+    transition: none;
+  }
+
+  .btn:active {
+    transform: none;
+  }
+}
+
+/* Legal pages (Impressum, Datenschutz): plain running text with labelled
+   facts. */
+.legal h2 {
+  font-size: var(--font-scale-h3-size);
+  line-height: var(--font-scale-h3-line-height);
+  letter-spacing: var(--font-scale-h3-tracking);
+  margin-top: var(--spacing-8);
+}
+
+.legal .notice {
+  padding-inline-start: var(--spacing-4);
+  border-inline-start: 2px solid var(--color-accent-fill);
+  font-weight: var(--font-weight-display);
+}
+
+.facts {
+  max-width: 70ch;
+  margin: 0;
+}
+
+.facts dt {
+  margin-top: var(--spacing-4);
+  color: var(--color-muted);
+  font-size: var(--font-scale-small-size);
+  line-height: var(--font-scale-small-line-height);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+/* ---------- Blog (decision 52). ---------- */
+
+/* The link back above a post. */
+.back {
+  margin: 0 0 var(--spacing-6);
+}
+
+.back a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding-block: var(--spacing-1);
+  font-weight: var(--font-weight-display);
+}
+
+/* The back arrow is drawn, not typed: the font subsets have no arrow. */
+.back-arrow {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: square;
+}
+
+/* Blog index: one ruled row per post. */
+.posts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 2px solid var(--color-fg);
+  max-width: none;
+}
+
+.post-row {
+  display: grid;
+  gap: var(--spacing-3);
+  padding-block: var(--spacing-6);
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.post-row > * {
+  margin: 0;
+}
+
+.post-meta {
+  margin: 0;
+  font-family: var(--font-family-mono);
+  font-size: var(--font-scale-label-size);
+  line-height: var(--font-scale-label-line-height);
+  letter-spacing: var(--font-scale-label-tracking);
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.post-row-title {
+  font-size: var(--font-scale-h2-size);
+  line-height: var(--font-scale-h2-line-height);
+  max-width: 32ch;
+}
+
+.post-row-title a {
+  color: var(--color-fg);
+  text-decoration-color: var(--color-accent-fill);
+  text-decoration-thickness: 2px;
+}
+
+.post-row-desc {
+  color: var(--color-muted);
+}
+
+@media (min-width: 64rem) {
+  .post-row {
+    grid-template-columns: 4fr 8fr;
+    column-gap: calc(100% / 12);
+  }
+
+  .post-row .post-meta {
+    grid-row: 1 / span 2;
+    padding-top: var(--spacing-2);
+  }
+}
+
+/* Post page: a readable column (about 66 characters), the contents beside it
+   on wide screens. Posts keep the 16 px body size. */
+.post-hero {
+  padding-bottom: var(--spacing-8);
+}
+
+.post-head-side {
+  display: grid;
+  gap: var(--spacing-3);
+  align-content: end;
+  min-width: 0;
+}
+
+.post-head-side > * {
+  margin: 0;
+}
+
+.post-h1 {
+  max-width: 22ch;
+  hyphens: manual;
+  margin: 0;
+}
+
+@media (min-width: 48rem) {
+  .post-h1 {
+    font-size: var(--font-scale-display-size);
+    line-height: var(--font-scale-h1-line-height);
+    letter-spacing: var(--font-scale-display-tracking);
+  }
+}
+
+.post-wrap {
+  padding-bottom: var(--spacing-16);
+}
+
+.post-grid {
+  display: grid;
+  gap: var(--spacing-8);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.post-aside {
+  display: grid;
+  gap: var(--spacing-6);
+  align-content: start;
+  min-width: 0;
+}
+
+.post-aside > * {
+  margin: 0;
+}
+
+.toc {
+  padding-top: var(--spacing-3);
+  border-top: 2px solid var(--color-fg);
+}
+
+.toc ol {
+  list-style: none;
+  margin: var(--spacing-3) 0 0;
+  padding: 0;
+  counter-reset: toc;
+}
+
+.toc li {
+  counter-increment: toc;
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  border-top: 1px solid var(--color-rule);
+}
+
+.toc li::before {
+  content: counter(toc, decimal-leading-zero);
+  padding-top: var(--spacing-2);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-scale-label-size);
+  color: var(--color-muted);
+}
+
+.toc a {
+  display: block;
+  padding-block: var(--spacing-2);
+  color: var(--color-fg);
+  text-decoration: none;
+  font-size: var(--font-scale-small-size);
+  line-height: var(--font-scale-small-line-height);
+  hyphens: manual;
+}
+
+.toc a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent-fill);
+  text-decoration-thickness: 2px;
+}
+
+.post-other {
+  font-size: var(--font-scale-small-size);
+}
+
+.prose {
+  min-width: 0;
+  max-width: 66ch;
+}
+
+.prose > * {
+  margin: 0 0 var(--spacing-4);
+}
+
+.prose > p:first-child {
+  font-size: var(--font-scale-h3-size);
+  line-height: var(--font-scale-h3-line-height);
+  hyphens: manual;
+}
+
+@media (max-width: 29.99rem) {
+  .prose > p:first-child {
+    font-size: var(--font-scale-body-size);
+    line-height: var(--font-scale-body-line-height);
+  }
+}
+
+.prose h2 {
+  margin: var(--spacing-12) 0 var(--spacing-4);
+  padding-top: var(--spacing-4);
+  border-top: 2px solid var(--color-fg);
+  scroll-margin-top: var(--spacing-4);
+}
+
+.prose-list {
+  list-style: none;
+  padding: 0;
+  max-width: none;
+}
+
+.prose-list li {
+  position: relative;
+  padding: var(--spacing-2) 0 var(--spacing-2) var(--spacing-6);
+  border-top: 1px solid var(--color-rule);
+}
+
+.prose-list li:last-child {
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.prose-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc(var(--spacing-2) + 0.7em);
+  width: var(--spacing-3);
+  height: 2px;
+  background: var(--color-accent-fill);
+}
+
+.post-end {
+  margin-top: var(--spacing-12);
+  padding-top: var(--spacing-4);
+  border-top: 1px solid var(--color-rule);
+}
+
+/* Code: DM Mono. A block scrolls inside itself, never the page; it takes
+   focus so the keyboard can scroll it. */
+code {
+  font-family: var(--font-family-mono);
+  font-size: 0.9em;
+  padding: 0 var(--spacing-1);
+  background: var(--color-card);
+  border-bottom: 1px solid var(--color-rule);
+  overflow-wrap: anywhere;
+  hyphens: none;
+}
+
+.code {
+  margin: 0 0 var(--spacing-6);
+  padding: var(--spacing-4);
+  background: var(--color-card);
+  border-inline-start: 2px solid var(--color-fg);
+  overflow-x: auto;
+  max-width: 100%;
+  font-size: var(--font-scale-small-size);
+  line-height: var(--font-scale-body-line-height);
+}
+
+.code code {
+  padding: 0;
+  background: none;
+  border: 0;
+  font-size: inherit;
+  overflow-wrap: normal;
+  white-space: pre;
+}
+
+.code:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (min-width: 64rem) {
+  .post-grid {
+    grid-template-columns: 3fr 9fr;
+    column-gap: calc(100% / 12);
+  }
+
+  .post-aside {
+    position: sticky;
+    top: var(--spacing-8);
+    align-self: start;
+  }
+
+  .post-hero .post-grid {
+    align-items: end;
+  }
+}
+
+/* Contact. */
+.topic-list li {
+  padding-block: var(--spacing-3);
+  hyphens: manual;
+}
+
+.topic-list strong {
+  display: block;
+}
+
+.split-lede code {
+  font-size: 0.85em;
+}
+
+/* Inline code on a card-grey surface takes the page ground, so it stays
+   visible. */
+.ledger code {
+  background: var(--color-bg);
+}

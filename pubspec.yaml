@@ -1,0 +1,21 @@
+name: cubealgos_workspace
+description: >-
+  The Cube Algos monorepo: a Dart pub workspace holding the public website
+  (apps/website) and the repo-wide tooling (tool/).
+publish_to: none
+
+environment:
+  sdk: ^3.13.4
+
+workspace:
+  - apps/website
+
+dev_dependencies:
+  # BSD-3-Clause.
+  path: ^1.9.0
+  # BSD-3-Clause.
+  test: ^1.25.0
+  # MIT. The root base of every member's analysis_options.yaml (see there).
+  very_good_analysis: ^11.0.0
+  # MIT.
+  yaml: ^3.1.4
