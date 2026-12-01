@@ -25,3 +25,4 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: ./.github/actions/setup
       - run: dart run tool/lint_history.dart
+# Registered on GitHub by a branch push that touched this file (#2).

@@ -37,3 +37,4 @@ jobs:
         working-directory: apps/website
         env:
           CHROME_PATH: /usr/bin/google-chrome
+# Registered on GitHub by a branch push that touched this file (#2).

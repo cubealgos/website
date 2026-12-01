@@ -23,3 +23,4 @@ jobs:
       - name: dart test (apps/website)
         run: dart test
         working-directory: apps/website
+# Registered on GitHub by a branch push that touched this file (#2).
