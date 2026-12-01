@@ -23,3 +23,4 @@ jobs:
       - run: dart run tool/branch_lint.dart "$BRANCH"
         env:
           BRANCH: ${{ github.head_ref || github.ref_name }}
+# Registered on GitHub by a branch push that touched this file (#2).
