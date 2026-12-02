@@ -20,7 +20,7 @@ VAT ID, email, phone) (see `NOTICE`).
 | name wearenotabank, or stop naming it | one switch, `namesProduct` in `apps/website/lib/src/outbound.dart` (brand decisions 58 and 59; the constraints D1 to D10 of wearenotabank `DEC-082`): flip it, re-run `fvm dart run tool/og_images.dart` (in `apps/website`), and `product_state_test.dart` shows what the other state looks like |
 | touch brand assets or page copy | they are all rights reserved, not covered by Apache-2.0 (`NOTICE`, README "Licence") |
 | change the blog's theme | `apps/blog/web/theme.css` is the one theme file; the layout (`blog.css`) is not edited; `apps/blog/README.md` "Theming" |
-| cut a release | `apps/website/docs/releasing.md`; the tag form `vX.Y.Z` and the asset name `site-vX.Y.Z.tar.gz` are what the server pulls, so they do not change |
+| cut a release | `apps/website/docs/releasing.md` (site) or `apps/blog/docs/releasing.md` (blog); the tag forms `vX.Y.Z` and `blog-vX.Y.Z` and the asset names `site-vX.Y.Z.tar.gz` and `blog-vX.Y.Z.tar.gz` are what the server pulls, so they do not change |
 
 ## Layout and where commands run
 
@@ -30,7 +30,7 @@ Root: `pubspec.yaml` (workspace), `analysis_options.yaml` (lint base every membe
 the licence gate, branch lint and history lint run from the root; build, tests, html, fonts, brand, share-image,
 browser and accessibility checks run from `apps/website/`. `apps/blog/`: the blog, with its own `tool/`
 (`build.dart`, `emit_static.dart`, `check_built.dart`), `test/`, `content/` (the posts), `CHANGELOG.md`; its build,
-tests and built-output check run from `apps/blog/`. The blog is not released yet: no tag form, no release workflow.
+tests and built-output check run from `apps/blog/`. The blog is released on its own tag form (`apps/blog/docs/releasing.md`).
 
 ## Toolchain
 

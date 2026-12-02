@@ -1,12 +1,14 @@
 # Changelog
 
 All notable changes to `blog` are documented in this file. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The blog is not released yet.
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Releases are cut on a
+`blog-vX.Y.Z` tag (`docs/releasing.md`); none has been cut yet.
 
 ## Unreleased
 
 ### Added
 
+- A release of its own: a `blog-vX.Y.Z` tag on `production` runs `.github/workflows/release-blog.yml`, which builds the blog, checks the built site and publishes `blog-vX.Y.Z.tar.gz` and its `.sha256`; `docs/releasing.md` describes the steps (#6).
 - The static blog, taken from the `flutter_template` blog app (commit `a932991`): a
   [Jaspr](https://jaspr.site) **static** site that builds Markdown posts (`content/<lang>/*.md`) with front
   matter and a strict body subset to plain HTML, German at the root and English under `/en/`.

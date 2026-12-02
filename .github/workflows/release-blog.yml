@@ -1,0 +1,92 @@
+# Release of the blog, not verification: runs only when a `blog-vX.Y.Z` tag is
+# pushed (the site's `vX.Y.Z` is release.yml, the filters do not overlap), never on
+# pull_request, and gates nothing (a failure is a new bug issue, not a blocked
+# merge). Nothing is deployed from this repository and it holds no secret
+# beyond the default GITHUB_TOKEN; the archive is fetched by the deploy
+# tooling. GitHub-hosted
+# `ubuntu-24.04` only. Toolchain: `.github/actions/setup`.
+
+name: release-blog
+
+on:
+  push:
+    tags: ['blog-v*.*.*']
+
+permissions:
+  contents: read
+
+# One run per tag at a time: a duplicate push of the same tag queues behind the
+# first run instead of racing it, and is never cancelled mid-publish.
+concurrency:
+  group: release-blog-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    # Only this job writes: it creates the GitHub release.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      # A tag push can't be limited to a branch, so check it here: a release
+      # is only ever cut from a commit that is on production.
+      - name: Refuse a tag that is not on production
+        run: |
+          git fetch --no-tags origin production
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/production; then
+            echo "::error::$GITHUB_REF_NAME points at $GITHUB_SHA, which is not on production. Tag releases on production only (apps/website/docs/releasing.md)."
+            exit 1
+          fi
+      - uses: ./.github/actions/setup
+      - name: Build the static blog
+        working-directory: apps/blog
+        run: dart run tool/build.dart
+      - name: Check the built blog
+        working-directory: apps/blog
+        run: dart run tool/check_built.dart
+      # The packaging code is the site's (apps/website/tool), pointed at the
+      # blog. Refuses a tag that does not match apps/blog/pubspec.yaml or has
+      # no CHANGELOG section; the mtime is the tagged commit's time.
+      - name: Package the archive
+        working-directory: apps/website
+        env:
+          TAG: ${{ github.ref_name }}
+        run: dart run tool/package_release.dart --tag "$TAG"
+      - name: Verify the checksum
+        working-directory: apps/blog/dist
+        run: sha256sum -c "${GITHUB_REF_NAME}.tar.gz.sha256"
+      # Idempotent: a re-run for a tag whose release exists succeeds only if the
+      # published `.sha256` equals the rebuilt one (the build is reproducible).
+      # A published archive is never overwritten or re-uploaded.
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -e
+          sum="${TAG}.tar.gz.sha256"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            published="$(mktemp -d)"
+            if ! gh release download "$TAG" --pattern "$sum" --dir "$published"; then
+              echo "::error::Release $TAG exists but its $sum asset could not be read. Nothing was changed; check the release by hand."
+              exit 1
+            fi
+            if cmp -s "$published/$sum" "apps/blog/dist/$sum"; then
+              echo "Release $TAG already exists with the same $sum; nothing to do."
+              exit 0
+            fi
+            echo "::error::Release $TAG already exists with a different $sum than the rebuilt archive. Published archives are never overwritten; investigate before releasing again."
+            exit 1
+          fi
+          flags=()
+          # Only the version part can carry a pre-release suffix: the tag's
+          # `blog-` prefix has a hyphen of its own.
+          case "${TAG#blog-}" in *-*) flags+=(--prerelease) ;; esac
+          gh release create "$TAG" \
+            "apps/blog/dist/${TAG}.tar.gz" "apps/blog/dist/$sum" \
+            --title "$TAG" --notes-file apps/blog/dist/release-notes.md \
+            --verify-tag "${flags[@]}"
+# Registered on GitHub by a branch push that touched this file (#2).
