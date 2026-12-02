@@ -378,6 +378,8 @@ void _checkLinks(
         add('foreign-host', 'unsupported scheme in "$value"');
         continue;
       }
+      // A moved post's page names the post's address on the blog.
+      if (_redirectAt(page.path)?.movedTo == value) continue;
       if ((uri.hasScheme || value.startsWith('//')) && uri.host != siteHost) {
         add('foreign-host', '"$value" points at ${uri.host}, not $siteHost');
         continue;

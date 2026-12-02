@@ -127,11 +127,11 @@ void main() {
         }
       });
 
-      test('the sheet: product, focus, blog, contact, and one foot line', () {
+      test('the sheet: product, focus, contact, and one foot line', () {
         final c = homeCopy[lang]!;
         expect(
           [for (final m in RegExp('<dt>(.*?)</dt>').allMatches(html)) m[1]],
-          [c.productLabel, c.focusLabel, c.blogLabel, c.contactLabel],
+          [c.productLabel, c.focusLabel, c.contactLabel],
         );
         // The register number stays on one line.
         expect(html, contains('<span class="nobr">HRB 27008</span>'));

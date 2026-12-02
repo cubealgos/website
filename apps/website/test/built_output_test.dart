@@ -700,7 +700,8 @@ void main() {
       String registrable(String host) =>
           host.split('.').reversed.take(2).toList().reversed.join('.');
       final hosts = {
-        for (final u in outboundUrls) registrable(Uri.parse(u).host),
+        for (final u in [wearenotabankOrgUrl, linkedinCompanyUrl])
+          registrable(Uri.parse(u).host),
       };
       // The new link (the organisation of wearenotabank on GitHub) is to a
       // provider the section already names; the open list needs no new
@@ -901,12 +902,12 @@ void main() {
       Lang.en: (
         linkedin: 'Cube Algos on LinkedIn',
         skip: 'Skip to content',
-        nav: ['Blog', 'Contact'],
+        nav: ['Contact'],
       ),
       Lang.de: (
         linkedin: 'Cube Algos auf LinkedIn',
         skip: 'Zum Inhalt springen',
-        nav: ['Blog', 'Kontakt'],
+        nav: ['Kontakt'],
       ),
     };
     const bottom = '© 2026 Cube Algos UG (haftungsbeschränkt)';
