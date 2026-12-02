@@ -1,10 +1,10 @@
 ---
-id: ai-agents
+title: "How AI agents work in our repositories"
+description: "AI agents implement scoped tasks in our code. What checks their work, and where a person decides."
 slug: ai-agents-in-our-repositories
 lang: en
 date: 2026-10-14
-seoTitle: How AI agents work in our repositories
-description: AI agents implement scoped tasks in our code. What checks their work, and where a person decides.
+translation: ai-agents
 ---
 
 # How AI agents work in our repositories, and where a person decides

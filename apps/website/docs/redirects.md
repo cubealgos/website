@@ -19,6 +19,19 @@ They are no routes: no sitemap entry, no navigation item, and nothing on the sit
 them to these rules and `browser_check` opens each and checks that it ends on the home page of its language
 (`test/built_output_test.dart` and `test/tool/html_check_test.dart` pin the same).
 
+## Posts that moved to the blog
+
+The two posts that were on this site (`/blog/ki-agenten-in-unseren-repositories/`,
+`/en/blog/ai-agents-in-our-repositories/`) are now on the blog at the same slugs
+(`https://blog.cubealgos.de/ki-agenten-in-unseren-repositories/`,
+`https://blog.cubealgos.de/en/ai-agents-in-our-repositories/`). `movedPosts` in `lib/src/redirects.dart` lists them and
+`tool/build.dart` writes a page at each old path, in the same form as above except that the target is the blog's
+absolute address: refresh, `rel="canonical"` and `noindex` at that address, and a link to it ("Zum Beitrag im Blog" /
+"Read the post on the blog"). The new addresses are in the outbound allow-list (`outboundUrls`), as links only.
+`browser_check` opens only the redirects to the home page; the moved pages are checked by `html_check` and
+`test/built_output_test.dart`. The Caddy rules below stay valid; add `redir` lines for the two post paths once the blog
+is deployed.
+
 ## What the server must add for a true 301
 
 `cubealgos_server` serves the site with Caddy (`services/website/Caddyfile`), behind Traefik. A refresh page answers

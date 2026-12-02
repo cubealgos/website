@@ -153,7 +153,7 @@ void main() {
         for (final f in checkSite(_site({}), content: SiteContent()))
           if (f.rule == 'redirect') f.page,
       ];
-      expect(problems, [de.file, en.file]);
+      expect(problems, [de.file, en.file, for (final r in movedPosts) r.file]);
     });
   });
 

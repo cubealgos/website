@@ -16,7 +16,6 @@ import 'support/page_text.dart';
 const List<PageKey> _voicePages = [
   PageKey.home,
   PageKey.contact,
-  PageKey.blog,
   PageKey.notFound,
 ];
 
@@ -49,15 +48,6 @@ void main() {
       expect(hits, isEmpty);
     });
   }
-
-  test('the German post uses the studio voice and the formal address', () {
-    final html = builtHtmlAt(
-      routePath(PageKey.post, Lang.de, 'ki-agenten-in-unseren-repositories'),
-    );
-    final text = mainBlocks(html).join('\n');
-    expect(text, contains('Wir arbeiten gern mit moderner Technik'));
-    expect(_informal.hasMatch(text), isFalse);
-  });
 
   test('the check catches informal address and ignores formal', () {
     expect(_informal.hasMatch('Hast du Fragen? Schreib dir etwas'), isTrue);
