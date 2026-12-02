@@ -1,8 +1,9 @@
 # Release of the blog, not verification: runs only when a `blog-vX.Y.Z` tag is
 # pushed (the site's `vX.Y.Z` is release.yml, the filters do not overlap), never on
 # pull_request, and gates nothing (a failure is a new bug issue, not a blocked
-# merge). It deploys nothing and holds no secret beyond the default
-# GITHUB_TOKEN: cubealgos_server pulls the archive on demand. GitHub-hosted
+# merge). Nothing is deployed from this repository and it holds no secret
+# beyond the default GITHUB_TOKEN; the archive is fetched by the deploy
+# tooling. GitHub-hosted
 # `ubuntu-24.04` only. Toolchain: `.github/actions/setup`.
 
 name: release-blog
@@ -81,7 +82,9 @@ jobs:
             exit 1
           fi
           flags=()
-          case "$TAG" in *-*) flags+=(--prerelease) ;; esac
+          # Only the version part can carry a pre-release suffix: the tag's
+          # `blog-` prefix has a hyphen of its own.
+          case "${TAG#blog-}" in *-*) flags+=(--prerelease) ;; esac
           gh release create "$TAG" \
             "apps/blog/dist/${TAG}.tar.gz" "apps/blog/dist/$sum" \
             --title "$TAG" --notes-file apps/blog/dist/release-notes.md \

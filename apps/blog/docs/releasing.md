@@ -1,7 +1,7 @@
 # Releasing the blog
 
 The blog is released as its own tagged archive, apart from the site (`apps/website/docs/releasing.md`).
-Nothing is deployed from this repo: the server pulls the archive on demand. A failed release workflow
+Nothing is deployed from this repo: the archive is fetched by the deploy tooling. A failed release workflow
 gates nothing: it is a new bug issue.
 
 | | site | blog |
