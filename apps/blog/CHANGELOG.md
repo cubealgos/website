@@ -2,9 +2,11 @@
 
 All notable changes to `blog` are documented in this file. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Releases are cut on a
-`blog-vX.Y.Z` tag (`docs/releasing.md`); none has been cut yet.
+`blog-vX.Y.Z` tag (`docs/releasing.md`).
 
 ## Unreleased
+
+## 0.1.0 - 2026-12-02
 
 ### Added
 
