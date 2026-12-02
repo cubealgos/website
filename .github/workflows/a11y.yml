@@ -7,7 +7,8 @@
 # a visible focus ring on every tab stop, text contrast in the light and the dark
 # theme) and Lighthouse's accessibility audits (dev-only npm tooling in
 # `tool/a11y/`, lockfile committed; `axe-core` arrives through it, see
-# `tool/licence-exceptions.yaml`). Any failed audit fails the job.
+# `tool/licence-exceptions.yaml`). Any failed audit fails the job. The same
+# Lighthouse run audits the built blog (`apps/blog`), German and English.
 name: a11y
 
 on:
@@ -37,3 +38,12 @@ jobs:
         working-directory: apps/website
         env:
           CHROME_PATH: /usr/bin/google-chrome
+      - name: Build the blog
+        run: dart run tool/build.dart
+        working-directory: apps/blog
+      - name: Lighthouse accessibility audit of the blog (axe-core rules)
+        run: node tool/a11y/lighthouse_a11y.mjs ../blog/build/jaspr
+        working-directory: apps/website
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+# Registered on GitHub by a branch push that touched this file (#2).

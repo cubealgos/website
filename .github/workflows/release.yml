@@ -81,3 +81,4 @@ jobs:
             "apps/website/dist/site-${TAG}.tar.gz" "apps/website/dist/$sum" \
             --title "$TAG" --notes-file apps/website/dist/release-notes.md \
             --verify-tag "${flags[@]}"
+# Registered on GitHub by a branch push that touched this file (#2).

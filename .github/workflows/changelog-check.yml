@@ -20,3 +20,7 @@ jobs:
       - uses: ./.github/actions/setup
       - run: dart run tool/changelog_check.dart
         working-directory: apps/website
+      - name: The blog's changelog, with the website's check
+        run: dart run ../website/tool/changelog_check.dart
+        working-directory: apps/blog
+# Registered on GitHub by a branch push that touched this file (#2).

@@ -33,3 +33,4 @@ jobs:
         working-directory: apps/website
       - run: dart run tool/browser_check.dart
         working-directory: apps/website
+# Registered on GitHub by a branch push that touched this file (#2).

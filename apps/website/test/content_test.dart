@@ -47,12 +47,8 @@ void main() {
       expect(c.newestPostFor(Lang.de), isNull);
     });
 
-    test('the shipped data is valid: the one post in both languages', () {
-      final shipped = shippedContent;
-      expect(shipped.posts.map((p) => '${p.lang.code}:${p.id}').toSet(), {
-        'de:ai-agents',
-        'en:ai-agents',
-      });
+    test('the shipped site holds no post: they moved to the blog', () {
+      expect(shippedContent.posts, isEmpty);
     });
 
     test('the allowed outbound links are the fixed ones and the posts', () {

@@ -12,6 +12,9 @@ environment:
 dependencies:
   # MIT. Exact pin: the current stable Jaspr at the time of #4 (static mode).
   jaspr: 0.23.5
+  # The company facts the Impressum publishes, shared with apps/blog.
+  legal_facts:
+    path: ../../core/contracts/legal_facts
 
 dev_dependencies:
   # BSD-3-Clause. Runs `jaspr_builder`. Held at 2.15.1: jaspr_builder 0.23.5

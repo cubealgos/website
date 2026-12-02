@@ -8,8 +8,11 @@
 /// and on any foreign `src`, `srcset`, `url()` or form action (a link is not a
 /// request). The links of the posts in `content/`
 /// (`SiteContent.outboundAllowed`) are allowed the same way, and only as
-/// links.
+/// links. So are the new addresses of the posts that moved to the blog
+/// (`movedPosts`), which their old pages link to.
 library;
+
+import 'package:website/src/redirects.dart';
 
 /// The GitHub organisation of wearenotabank, the studio's product.
 const wearenotabankOrgUrl = 'https://github.com/wearenotabank';
@@ -30,4 +33,8 @@ const namesProduct = true;
 
 /// Exactly the URLs that may be linked, character for character (no query, no
 /// fragment, no other path).
-const Set<String> outboundUrls = {wearenotabankOrgUrl, linkedinCompanyUrl};
+final Set<String> outboundUrls = {
+  wearenotabankOrgUrl,
+  linkedinCompanyUrl,
+  for (final r in movedPosts) ?r.movedTo,
+};

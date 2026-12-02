@@ -107,7 +107,7 @@ List<Finding> checkSite(Directory buildDir, {SiteContent? content}) {
     );
   }
   // With the content the site was built from, every retired page is built.
-  for (final r in redirects) {
+  for (final r in retiredPages) {
     if (content != null && !pages.containsKey(r.file)) {
       findings.add(
         Finding('redirect', r.file, 'retired page ${r.path} is not built'),
@@ -129,7 +129,7 @@ bool _is404(String path) => p.basename(path) == '404.html';
 /// The retired page built at [path] (relative to the build dir), if it is one.
 Redirect? _redirectAt(String path) {
   final normal = path.replaceAll(r'\', '/');
-  return redirects.where((r) => r.file == normal).firstOrNull;
+  return retiredPages.where((r) => r.file == normal).firstOrNull;
 }
 
 /// A retired page redirects at once to the home page of its language, names
@@ -378,6 +378,8 @@ void _checkLinks(
         add('foreign-host', 'unsupported scheme in "$value"');
         continue;
       }
+      // A moved post's page names the post's address on the blog.
+      if (_redirectAt(page.path)?.movedTo == value) continue;
       if ((uri.hasScheme || value.startsWith('//')) && uri.host != siteHost) {
         add('foreign-host', '"$value" points at ${uri.host}, not $siteHost');
         continue;

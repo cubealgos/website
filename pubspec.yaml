@@ -1,14 +1,16 @@
 name: cubealgos_workspace
 description: >-
   The Cube Algos monorepo: a Dart pub workspace holding the public website
-  (apps/website) and the repo-wide tooling (tool/).
+  (apps/website), the blog (apps/blog), the shared legal facts and the repo-wide tooling (tool/).
 publish_to: none
 
 environment:
   sdk: ^3.13.4
 
 workspace:
+  - apps/blog
   - apps/website
+  - core/contracts/legal_facts
 
 dev_dependencies:
   # BSD-3-Clause.

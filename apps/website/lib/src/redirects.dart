@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-/// The retired pages and the redirect page each one is built as.
+/// The retired pages and the redirect page each one is built as, and the
+/// posts that moved to the blog.
 ///
 /// About folded into Home (brand decision 59): `/ueber/` and `/en/about/`
 /// lead to the home page of their language. The site is static files, so the
@@ -8,6 +9,10 @@
 /// (`<meta http-equiv="refresh" content="0; url=...">`, which Google treats as
 /// a permanent redirect), names the home page as canonical and is `noindex`. A
 /// true `301` is the server's job: `docs/redirects.md` has the rule.
+///
+/// The posts that moved to the blog (`blog.cubealgos.de`) keep a page at their
+/// old address in the same form: it names the post's new address as canonical
+/// and carries a link to it ([movedPosts]).
 library;
 
 import 'package:website/src/copy/not_found_copy.dart';
@@ -17,8 +22,13 @@ import 'package:website/src/routes.dart';
 /// A retired page: the [path] it answered at and the language of the home page
 /// it leads to.
 class Redirect {
-  /// Creates the redirect from [path] to the home page in [lang].
-  const new(this.path, this.lang);
+  /// Creates the redirect from [path] to the home page in [lang], or to the
+  /// absolute address [movedTo] when the page moved to another site.
+  const new(this.path, this.lang, {this.movedTo});
+
+  /// The absolute address the page moved to, or `null` for a redirect to the
+  /// home page.
+  final String? movedTo;
 
   /// The retired path, directory style (`/ueber/`).
   final String path;
@@ -27,10 +37,10 @@ class Redirect {
   final Lang lang;
 
   /// The path of the target.
-  String get target => pathFor(PageKey.home, lang);
+  String get target => movedTo ?? pathFor(PageKey.home, lang);
 
   /// The absolute URL of the target.
-  String get targetUrl => urlFor(PageKey.home, lang);
+  String get targetUrl => movedTo ?? urlFor(PageKey.home, lang);
 
   /// The file the build writes, relative to the build directory.
   String get file => '${path.substring(1)}index.html';
@@ -41,6 +51,42 @@ const List<Redirect> redirects = [
   Redirect('/ueber/', Lang.de),
   Redirect('/en/about/', Lang.en),
 ];
+
+/// The origin of the blog the posts moved to.
+const blogOrigin = 'https://blog.cubealgos.de';
+
+/// The posts that moved to the blog: their old path here and their address
+/// there. The slugs stay the same.
+const List<Redirect> movedPosts = [
+  Redirect(
+    '/blog/ki-agenten-in-unseren-repositories/',
+    Lang.de,
+    movedTo: '$blogOrigin/ki-agenten-in-unseren-repositories/',
+  ),
+  Redirect(
+    '/en/blog/ai-agents-in-our-repositories/',
+    Lang.en,
+    movedTo: '$blogOrigin/en/ai-agents-in-our-repositories/',
+  ),
+];
+
+/// Every retired page the build writes: the redirects to the home page and the
+/// moved posts.
+const List<Redirect> retiredPages = [...redirects, ...movedPosts];
+
+const Map<Lang, ({String title, String description, String link})> _movedText =
+    {
+      Lang.de: (
+        title: 'Beitrag im Blog | Cube Algos',
+        description: 'Dieser Beitrag steht jetzt im Blog von Cube Algos.',
+        link: 'Zum Beitrag im Blog',
+      ),
+      Lang.en: (
+        title: 'Post on the blog | Cube Algos',
+        description: 'This post is now on the Cube Algos blog.',
+        link: 'Read the post on the blog',
+      ),
+    };
 
 const Map<Lang, ({String title, String description})> _text = {
   Lang.de: (
@@ -58,15 +104,17 @@ const Map<Lang, ({String title, String description})> _text = {
 /// not follow the refresh. Same-origin resources only, no inline CSS or
 /// script.
 String redirectHtml(Redirect r) {
-  final text = _text[r.lang]!;
-  final link = notFoundCopy[r.lang]!.homeAction;
+  final movedText = r.movedTo == null ? null : _movedText[r.lang]!;
+  final title = movedText?.title ?? _text[r.lang]!.title;
+  final description = movedText?.description ?? _text[r.lang]!.description;
+  final link = movedText?.link ?? notFoundCopy[r.lang]!.homeAction;
   return '<!DOCTYPE html>\n'
       '<html lang="${r.lang.code}">\n'
       '<head>\n'
       '<meta charset="utf-8"/>\n'
       '<meta name="viewport" content="width=device-width, initial-scale=1"/>\n'
-      '<title>${text.title}</title>\n'
-      '<meta name="description" content="${text.description}"/>\n'
+      '<title>$title</title>\n'
+      '<meta name="description" content="$description"/>\n'
       '<meta name="robots" content="noindex"/>\n'
       '<meta http-equiv="refresh" content="0; url=${r.target}"/>\n'
       '<link href="${r.targetUrl}" rel="canonical"/>\n'

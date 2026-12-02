@@ -27,9 +27,10 @@ void _writeManifest() {
   File('$_outDir$manifestPath').writeAsStringSync(webManifest(paper: paper));
 }
 
-// A redirect page at each retired path (About folded into Home).
+// A redirect page at each retired path (About folded into Home) and at each
+// post that moved to the blog.
 void _writeRedirects() {
-  for (final r in redirects) {
+  for (final r in retiredPages) {
     File('$_outDir/${r.file}')
       ..createSync(recursive: true)
       ..writeAsStringSync(redirectHtml(r));

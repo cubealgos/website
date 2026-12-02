@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **The release packager also packs the blog.** `tool/package_release.dart` takes a `blog-vX.Y.Z` tag as well (`--app` defaults to `../blog`) and writes `blog-vX.Y.Z.tar.gz` and its `.sha256` from `apps/blog/build/jaspr/`, leaving out the build tool's leftovers; `tool/src/release.dart` parses both tag forms and the three refusals hold for both. A `vX.Y.Z` tag behaves as before. The blog's own workflow is `release-blog.yml` (#6).
+- **The one post moved to the blog.** The two files of the post about AI agents in our repositories are no longer in `content/posts/`; the post is on the blog (`apps/blog`, blog.cubealgos.de) at the same slugs. With no post left, the header has no Blog item, Home no Blog row, and `/blog/` and `/en/blog/` are no pages (the site's own rule for a site without a post). The old addresses of the two posts are built as pages like the retired About pages: refresh, `noindex` and a canonical at the post's new address on the blog, with a link (`movedPosts` in `lib/src/redirects.dart`, `docs/redirects.md`). The company facts moved to `core/contracts/legal_facts`, shared with the blog; `lib/src/legal_facts.dart` re-exports them (#4).
+
 ## 0.5.0
 
 - **Phone header in one row, no hyphen in the fact sheet's foot line.** From 360 px wide the header's logo, its two navigation links and the language switch share one row (before: the navigation sat alone on a second row), with a 0.75 rem gap between them (about 10 px to spare in English at 360 px); every tap target keeps its size. Below 360 px, where the three do not fit without touching, the header keeps its two rows. 768 px and wider are unchanged. The foot line of the home fact sheet (company, register court, register number, Impressum) breaks at its separators and at spaces only, never inside a word („Amtsge-richt" at 1280 px); the register number stays unbroken. No text changes. `browser_check` asserts the one-row header at 360 and 375 px in both languages (#107).

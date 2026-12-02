@@ -1,6 +1,6 @@
 # Releasing
 
-The site is released as a tagged archive; nothing is deployed from this repo. The server
+The site is released as a tagged archive (the blog has its own tag form and archive: `apps/blog/docs/releasing.md`); nothing is deployed from this repo. The server
 (`cubealgos_server`, recipe `just deploy-website <tag>`) pulls the archive on demand. A failed
 release workflow gates nothing: it is a new bug issue.
 
@@ -30,7 +30,7 @@ The workflow refuses a tag whose commit is not on `production`, so a stray tag o
 
 The archive is built by `tool/package_release.dart`: entries sorted bytewise, every mtime the
 tagged commit's time, owner and group 0, a fixed gzip header (no filename, no timestamp).
-Rebuilding the same tag yields the same sha256. To check locally without a tag (from `apps/website/`):
+Rebuilding the same tag yields the same sha256. To check locally without a tag (from `apps/website/`; the blog's variant is in `apps/blog/docs/releasing.md`):
 
 ```sh
 fvm dart run tool/build.dart
