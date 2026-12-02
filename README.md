@@ -40,10 +40,11 @@ Install the git hooks once per clone with `fvm dart run tool/hooks.dart`.
 
 ## Releases
 
-The site is released by a `vX.Y.Z` tag on `production`: `.github/workflows/release.yml` builds
-`apps/website` and publishes `site-vX.Y.Z.tar.gz` and its `.sha256` as release assets. See
-`apps/website/docs/releasing.md`. The blog has no release yet: it needs its own tag form,
-and `v*.*.*` stays the website's.
+Two tag forms on `production`, each its own archive. `vX.Y.Z` releases the site:
+`.github/workflows/release.yml` builds `apps/website` and publishes `site-vX.Y.Z.tar.gz` and its
+`.sha256`. `blog-vX.Y.Z` releases the blog: `.github/workflows/release-blog.yml` builds `apps/blog` and
+publishes `blog-vX.Y.Z.tar.gz` and its `.sha256`. See `apps/website/docs/releasing.md` and
+`apps/blog/docs/releasing.md`.
 
 ## Contributing
 
