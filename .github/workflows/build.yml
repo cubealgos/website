@@ -20,4 +20,10 @@ jobs:
       - uses: ./.github/actions/setup
       - run: dart run tool/build.dart
         working-directory: apps/website
+      - name: Build the blog
+        run: dart run tool/build.dart
+        working-directory: apps/blog
+      - name: Check that the built blog loads nothing from another host
+        run: dart run tool/check_built.dart
+        working-directory: apps/blog
 # Registered on GitHub by a branch push that touched this file (#2).

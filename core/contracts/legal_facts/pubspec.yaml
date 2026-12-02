@@ -1,0 +1,15 @@
+name: legal_facts
+description: >-
+  The legal facts of the operator as published in the Impressum (public by
+  law under § 5 DDG), as one pure-Dart source read by apps/website and
+  apps/blog.
+publish_to: none
+resolution: workspace
+version: 0.1.0
+
+environment:
+  sdk: ^3.13.4
+
+dev_dependencies:
+  test: ^1.25.0
+  very_good_analysis: ^11.0.0

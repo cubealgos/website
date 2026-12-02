@@ -1,10 +1,10 @@
 ---
-id: ai-agents
+title: "Wie KI-Agenten in unseren Repositories arbeiten"
+description: "Bei uns setzen KI-Agenten einzelne Aufgaben im Code um. Was ihre Arbeit prüft und wo ein Mensch entscheidet."
 slug: ki-agenten-in-unseren-repositories
 lang: de
 date: 2026-10-14
-seoTitle: Wie KI-Agenten in unseren Repositories arbeiten
-description: Bei uns setzen KI-Agenten einzelne Aufgaben im Code um. Was ihre Arbeit prüft und wo ein Mensch entscheidet.
+translation: ai-agents
 ---
 
 # Wie KI-Agenten in unseren Repositories arbeiten, und wo ein Mensch entscheidet

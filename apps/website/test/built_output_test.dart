@@ -59,7 +59,7 @@ void main() {
   String read(String path) =>
       File(p.join(_buildDir, _fileFor(path).substring(1))).readAsStringSync();
 
-  test('the build holds the pages of the route table and the redirects', () {
+  test('the build holds the pages of the route table and the retired ones', () {
     final built = [
       for (final f in Directory(_buildDir).listSync(recursive: true))
         if (f is File && f.path.endsWith('.html'))
@@ -67,7 +67,7 @@ void main() {
     ]..sort();
     final expected = [
       for (final r in routes) _fileFor(r.path),
-      for (final r in redirects) '/${r.file}',
+      for (final r in retiredPages) '/${r.file}',
     ]..sort();
     expect(built, expected);
   });
@@ -119,6 +119,48 @@ void main() {
         expect(html, isNot(contains(' style=')));
       });
     }
+  });
+
+  group('the posts that moved to the blog', () {
+    test('their old pages are built, one per language', () {
+      expect(
+        [for (final r in movedPosts) r.path],
+        [
+          '/blog/ki-agenten-in-unseren-repositories/',
+          '/en/blog/ai-agents-in-our-repositories/',
+        ],
+      );
+      expect(
+        [for (final r in movedPosts) r.target],
+        [
+          'https://blog.cubealgos.de/ki-agenten-in-unseren-repositories/',
+          'https://blog.cubealgos.de/en/ai-agents-in-our-repositories/',
+        ],
+      );
+    });
+
+    for (final r in movedPosts) {
+      test('${r.path}: a refresh and the canonical at the blog, noindex', () {
+        final html = read(r.path);
+        expect(html, contains('<html lang="${r.lang.code}">'));
+        expect(
+          html,
+          contains('<meta http-equiv="refresh" content="0; url=${r.target}"/>'),
+        );
+        expect(html, contains('<link href="${r.target}" rel="canonical"/>'));
+        expect(html, contains('<meta name="robots" content="noindex"/>'));
+        expect(html, isNot(contains('rel="alternate"')));
+        expect(html, contains('<a href="${r.target}">'));
+        expect(html, isNot(contains('<script')));
+        expect(html, isNot(contains('<style')));
+      });
+    }
+
+    test('the website lists no post and no blog page any more', () {
+      expect(content.hasPosts, isFalse);
+      expect(routes.map((r) => r.key), isNot(contains(PageKey.blog)));
+      expect(routes.map((r) => r.key), isNot(contains(PageKey.post)));
+    });
   });
 
   test('every page has lang, a unique title, hreflang and canonical', () {

@@ -1,10 +1,12 @@
 # CLAUDE.md — cubealgos
 
-The Cube Algos monorepo, a Dart pub workspace on the `flutter_template` layout. Today it holds one app,
-`apps/website`: Cube Algos' public website (cubealgos.de), a Jaspr **static** site, German at the root and
-English under `/en/`. Repo-wide tooling is in `tool/`, the site's own in `apps/website/tool/`. A second
-site (`apps/blog`) comes later; there is no Flutter app, backend or core package. Public repo: no secrets and no personal data beyond the legal facts the Impressum
-publishes by law (`apps/website/lib/src/legal_facts.dart`: company, address, managing director, register,
+The Cube Algos monorepo, a Dart pub workspace on the `flutter_template` layout. It holds two apps:
+`apps/website`, Cube Algos' public website (cubealgos.de), a Jaspr **static** site, German at the root and
+English under `/en/`, and `apps/blog`, the blog (blog.cubealgos.de), a second Jaspr static site, German at the
+root and English under `/en/`. Repo-wide tooling is in `tool/`, each site's own in `apps/<app>/tool/`. The only
+core package is `core/contracts/legal_facts`, the company facts both sites read; there is no Flutter app or
+backend. Public repo: no secrets and no personal data beyond the legal facts the Impressum
+publishes by law (`core/contracts/legal_facts/lib/legal_facts.dart`: company, address, managing director, register,
 VAT ID, email, phone) (see `NOTICE`).
 
 ## Read this before you do that
@@ -14,9 +16,10 @@ VAT ID, email, phone) (see `NOTICE`).
 | install the git hooks | `README.md` Commands: `fvm dart run tool/hooks.dart` from the repo root (once per clone) |
 | start work on an issue | Branches below: new worktree, never the main checkout |
 | add a dependency | its licence must be on the allow list of the licence gate (`tool/licence_check.dart`); copyleft is denied |
-| add a post | `apps/website/content/README.md`: one Markdown file per post and language, validated at build time; a post's links are the allow-listed outbound links |
+| add a post | `apps/blog/README.md` "Writing a post": one Markdown file per post and language under `apps/blog/content/`, validated at build time. The website itself carries no post (they live on the blog); `apps/website/content/README.md` still describes its format |
 | name wearenotabank, or stop naming it | one switch, `namesProduct` in `apps/website/lib/src/outbound.dart` (brand decisions 58 and 59; the constraints D1 to D10 of wearenotabank `DEC-082`): flip it, re-run `fvm dart run tool/og_images.dart` (in `apps/website`), and `product_state_test.dart` shows what the other state looks like |
 | touch brand assets or page copy | they are all rights reserved, not covered by Apache-2.0 (`NOTICE`, README "Licence") |
+| change the blog's theme | `apps/blog/web/theme.css` is the one theme file; the layout (`blog.css`) is not edited; `apps/blog/README.md` "Theming" |
 | cut a release | `apps/website/docs/releasing.md`; the tag form `vX.Y.Z` and the asset name `site-vX.Y.Z.tar.gz` are what the server pulls, so they do not change |
 
 ## Layout and where commands run
@@ -25,7 +28,9 @@ Root: `pubspec.yaml` (workspace), `analysis_options.yaml` (lint base every membe
 `test/` (licence gate, branch and history lint, hook), `.github/`. `apps/website/`: the site, its own `tool/`,
 `test/`, `docs/`, `CHANGELOG.md`, `pubspec.yaml` (the version the release tag must equal). Format, analyze,
 the licence gate, branch lint and history lint run from the root; build, tests, html, fonts, brand, share-image,
-browser and accessibility checks run from `apps/website/`.
+browser and accessibility checks run from `apps/website/`. `apps/blog/`: the blog, with its own `tool/`
+(`build.dart`, `emit_static.dart`, `check_built.dart`), `test/`, `content/` (the posts), `CHANGELOG.md`; its build,
+tests and built-output check run from `apps/blog/`. The blog is not released yet: no tag form, no release workflow.
 
 ## Toolchain
 

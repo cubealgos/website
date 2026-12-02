@@ -7,7 +7,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:test/test.dart';
-import 'package:website/src/content/site_content.dart';
 import 'package:website/src/copy/home_copy.dart';
 import 'package:website/src/outbound.dart';
 import 'package:website/src/page_meta.dart';
@@ -17,13 +16,12 @@ import 'support/page_text.dart';
 
 /// What the shipped home page shows, in order (the named state): the statement
 /// (eyebrow, H1, paragraph, the button with its line, the text link) and the
-/// fact sheet (product with its object, focus, blog, contact, then one foot
+/// fact sheet (product with its object, focus, contact, then one foot
 /// line). The facts are
 /// typed here independently of `lib/src/legal_facts.dart`, so a drift in
 /// either fails.
 List<String> expectedBlocks(Lang lang) {
   final c = homeCopy[lang]!;
-  final post = shippedContent.newestPostFor(lang)!;
   return [
     c.eyebrow,
     headlineText(c.h1),
@@ -37,8 +35,6 @@ List<String> expectedBlocks(Lang lang) {
     c.productObject,
     c.focusLabel,
     'Dart · Flutter · EVM · Fintech',
-    c.blogLabel,
-    post.title,
     c.contactLabel,
     'hello@cubealgos.de',
     [
@@ -168,15 +164,10 @@ void main() {
         expect('href="$wearenotabankOrgUrl"'.allMatches(html), hasLength(2));
       });
 
-      test('the blog row links the newest post itself', () {
-        final post = shippedContent.newestPostFor(lang)!;
-        final path = routePath(PageKey.post, post.lang, post.slug);
-        expect(post.lang, lang, reason: "a post in the visitor's language");
-        expect(html, contains('<a href="$path">${post.title}</a>'));
-        expect(
-          html,
-          isNot(contains('href="${pathFor(PageKey.blog, lang)}"><')),
-        );
+      test('there is no blog row: the posts are on the blog', () {
+        final c = homeCopy[lang]!;
+        expect(html, isNot(contains('>${c.blogLabel}<')));
+        expect(html, isNot(contains('href="${pathFor(PageKey.blog, lang)}"')));
       });
 
       test('the sheet holds the sting, the only mark on the page', () {
