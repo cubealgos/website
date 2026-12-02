@@ -145,7 +145,10 @@ void main() {
       // The posts name no next post and no update.
       expect(body, isNot(contains('<section class="next">')));
       expect(body, isNot(contains('Updated')));
-      expect(body, contains('<h2 id="sources">Sources</h2>'));
+      // The post's own "Sources" section is the only one: the front matter's
+      // list is not printed (printFrontMatterSources is off).
+      expect(body, contains('<h2 id="sources-2">Sources</h2>'));
+      expect(body, isNot(contains('<h2 id="sources">')));
       expect(body, contains('More posts'));
       // The headline is the body's question, the title is the search title.
       expect(

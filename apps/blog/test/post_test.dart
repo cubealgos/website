@@ -54,12 +54,12 @@ void main() {
     );
   });
 
-  test('the headline is the body\'s "#" line, else the title', () {
-    expect(parsePost(postSource()).headline, 'A title');
+  test('the heading is the body\'s "#" line, else the title', () {
+    expect(parsePost(postSource()).heading, 'A title');
 
     final post = parsePost(postSource(body: '# The question?\n\nText.\n'));
 
-    expect(post.headline, 'The question?');
+    expect(post.heading, 'The question?');
     expect(post.title, 'A title');
   });
 

@@ -157,7 +157,7 @@ void main() {
         expect(lib.postsFor(locale), hasLength(6), reason: locale.code);
       }
       for (final post in lib.all) {
-        expect(post.body.headline, isNotNull, reason: post.fileName);
+        expect(post.body.heading, isNotNull, reason: post.fileName);
         expect(post.body.sections, isNotEmpty, reason: post.fileName);
         // The post that moved from the website cites no source.
         if (post.translationKey != 'ai-agents') {

@@ -33,6 +33,21 @@ const List<BlogLocale> siteLanguages = [BlogLocale.de, BlogLocale.en];
 /// field fails the build.
 const Set<String> ignoredFrontMatterFields = {};
 
+/// The front-matter field that pairs a post with its translations: posts of
+/// two languages with the same value in it are each other's `hreflang`
+/// alternate and get the language switch. A value may be used once per
+/// language. A clone whose posts already share another field across
+/// languages names it here (`translation` is the blog's own).
+const String translationFrontMatterField = 'translation';
+
+/// Whether a post page prints the list of its front-matter `sources` (under a
+/// "Sources" heading). Turn it off for posts that carry their own sources
+/// section in the body; `sources` stays accepted in the front matter.
+///
+/// Off here: every post of the blog has its own "Quellen"/"Sources" section in
+/// the body, so the printed list would repeat it.
+const bool printFrontMatterSources = false;
+
 /// The folder, relative to the package, that holds the posts
 /// (`content/<code>/*.md`).
 const String contentDirectory = 'content';

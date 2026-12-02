@@ -108,7 +108,7 @@ class ParsedBody {
     required this.blocks,
     required this.problems,
     required this.plainText,
-    required this.headline,
+    required this.heading,
   });
 
   /// Parses [source], the body of the file [fileName]. [firstLine] is the
@@ -130,7 +130,7 @@ class ParsedBody {
       blocks: parser.blocks,
       problems: parser.problems,
       plainText: parser.plain.toString(),
-      headline: parser.headline,
+      heading: parser.heading,
     );
   }
 
@@ -143,10 +143,9 @@ class ParsedBody {
   /// The text of the body without markup, for the reading time.
   final String plainText;
 
-  /// The text of the one `#` line the body may open with: the question the
-  /// page shows as its headline (the front matter's `title` stays the search
-  /// title), or `null` when the body has none.
-  final String? headline;
+  /// The plain text of the one `# ` heading that opens the body, or `null`
+  /// when the body does not start with one. It is not one of [blocks].
+  final String? heading;
 
   /// The headings, the entries of the contents list.
   List<HeadingBlock> get sections => blocks.whereType<HeadingBlock>().toList();
@@ -195,7 +194,9 @@ class _BlockParser {
   final List<Block> blocks = [];
   final List<String> problems = [];
   final StringBuffer plain = StringBuffer();
-  String? headline;
+
+  /// The text of the opening `# ` heading, or `null`.
+  String? heading;
 
   final List<String> _paragraph = [];
   int _paragraphLine = 0;
@@ -286,7 +287,7 @@ class _BlockParser {
     } else if (RegExp('^[*+] ').hasMatch(text)) {
       _flush();
       _report(line, 'lists use "- ", not "${text[0]} "');
-    } else if (_numberedItem.hasMatch(text)) {
+    } else if (_paragraph.isEmpty && _numberedItem.hasMatch(text)) {
       _flush();
       _report(line, 'numbered lists are not allowed; use a "- " list');
     } else if (text.startsWith('>')) {
@@ -304,26 +305,37 @@ class _BlockParser {
     }
   }
 
-  /// The one `#` line a body may open with: the headline of the page.
-  void _headline(String text, int line) {
-    if (headline != null || blocks.isNotEmpty) {
+  /// The `# ` heading: allowed once, as the first thing in the body.
+  void _pageHeading(String text, int line) {
+    if (heading != null) {
+      _report(line, 'a post has one "#" heading, a second one is not allowed');
+
+      return;
+    }
+    if (blocks.isNotEmpty) {
       _report(
         line,
-        'a "#" line is allowed once, as the first line of the body; the '
+        'a "#" heading is only allowed as the first line of the body; '
         'sections start at "##"',
       );
-    } else if (text.isEmpty) {
-      _report(line, 'the headline is empty');
-    } else if (RegExp(r'[`*\[<]').hasMatch(text)) {
-      _report(line, 'the "#" headline is plain text: no code, bold or links');
-    } else {
-      headline = text;
+
+      return;
     }
+    if (text.isEmpty) {
+      _report(line, 'the heading is empty');
+
+      return;
+    }
+    final inlines = _InlineParser(text, line, _report).parse();
+    if (inlines.any((i) => i is! TextInline && i is! CodeInline)) {
+      _report(line, 'headings are plain text (inline code is allowed)');
+    }
+    heading = _plainOf(inlines);
   }
 
   void _heading(int level, String text, int line) {
     if (level == 1) {
-      _headline(text, line);
+      _pageHeading(text, line);
 
       return;
     }

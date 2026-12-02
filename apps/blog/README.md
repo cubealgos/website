@@ -25,7 +25,8 @@ home page). Posts are read when the server starts, so restart `serve` after edit
 ## Writing a post
 
 One file per post and language: `content/<lang>/<anything>.md`. A file starts with front matter, then
-Markdown from `##`:
+Markdown from `##`. The front matter's `title` is the document title (`<title>`, Open Graph, the feed, the
+structured data); the page's visible heading is the `title`, unless the body opens with a `# ` heading:
 
 ```markdown
 ---
@@ -48,13 +49,21 @@ The build fails, naming the file and the line, on a missing or malformed field, 
 description over 155 characters, a duplicate slug, a reserved slug, a `lang` that is not the folder's,
 a `next` that names no post, or a body that uses anything outside the subset:
 
-- one optional `#` line first in the body: the question the page shows as its headline (plain text; the
-  front matter's `title` stays the search title in `<title>`, Open Graph, the feed and the structured data);
 - `##` headings (the contents list), paragraphs, `-` lists (continue an item on a line indented by two
   spaces), fenced code with an optional language, `inline code`, `**bold**` and `[links](address)`;
 - links go to `https:`, `mailto:`, an anchor or a path on this site;
 - an HTML comment (`<!-- ... -->`) renders nothing;
-- no second `#`, no `###`, no tables, images, quotes, numbered lists, rules, raw HTML or `*emphasis*`.
+- a line inside a paragraph that starts with a number and a full stop (`128. that is all`) is paragraph
+  text; only a block that starts with `N.` is a numbered list, and that fails;
+- one `# ` heading, only as the first line of the body (below); no `###`, no tables, images, quotes, numbered lists, rules, raw HTML or `*emphasis*`.
+
+**A search title plus a short question.** A post carries a long `title` in the front matter and opens its
+body with one `# ` heading, the shorter question readers see. The heading is the page's only `h1` and the text
+in lists, the "next" box and the share card; a `# ` anywhere else, or a second one, fails the build.
+
+**Translations** are paired by the front-matter field `translationFrontMatterField` names in
+`lib/src/site_config.dart` (here `translation`; the posts' own working fields are stripped, so the blog's key
+is added to each file). Posts in two languages with the same value are each other's `hreflang` alternate.
 
 Front-matter fields that would be accepted and ignored are listed in `ignoredFrontMatterFields`
 (`lib/src/site_config.dart`); the list is empty: the posts carry only the fields above.
@@ -63,7 +72,9 @@ Front-matter fields that would be accepted and ignored are listed in `ignoredFro
 
 `lib/src/site_config.dart` is the one configuration file: `siteOrigin` (`https://blog.cubealgos.de`; every
 canonical address, alternate, sitemap entry and feed link is built on it), `mainSiteUrl`
-(`https://cubealgos.de/`), `productName`, `siteLanguages` (the first is the default and lives at `/`, any
+(`https://cubealgos.de/`), `productName`, `translationFrontMatterField`, `printFrontMatterSources` (`false` here: every post carries its own
+sources section in the body, so the front matter's `sources` are accepted but not printed again) and
+`siteLanguages` (the first is the default and lives at `/`, any
 other under `/<code>/`: German first, as on the main site; each needs a `content/<code>/` folder and an entry
 in `BlogLocale` and `BlogStrings`) and `ignoredFrontMatterFields`.
 

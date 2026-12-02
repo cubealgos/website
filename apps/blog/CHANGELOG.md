@@ -20,8 +20,10 @@ All notable changes to `blog` are documented in this file. The format follows
   and `#1d1f25` in dark.
 - Six posts in both languages: the five posts supplied with the work order, and the post that moved from the
   website.
-- A post body may open with one `#` line, the question the page shows as its headline; the front matter's
-  `title` stays the search title (`<title>`, Open Graph, feed, structured data).
+- The template's engine at `flutter_template` commit `e134e77`: a first-line `# ` heading is the page's h1
+  (the front matter's `title` stays the document and metadata title), translations pair by
+  `translationFrontMatterField` (`translation`), a paragraph line starting with a number and a full stop is
+  paragraph text, and `printFrontMatterSources` is `false` because every post has its own sources section.
 - `tool/build.dart` (emit the crawler files and share cards, then `jaspr build`, then prune),
   `tool/check_built.dart` (nothing loads from another host; no script but the JSON-LD data; no inline style).
 

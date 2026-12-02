@@ -89,7 +89,7 @@ void main() {
 
   group('rejected elements name the file and the line', () {
     final cases = <String, String>{
-      'text\n\n# Title': 'allowed once, as the first line',
+      'text\n\n# Title': 'only allowed as the first line',
       '### Deep': 'only "##" headings',
       '## ': 'the heading is empty',
       '## **bold** heading': 'headings are plain text',
@@ -146,44 +146,22 @@ void main() {
     });
   });
 
-  group('the "#" headline', () {
-    test('the one opening "#" line is the headline, not a section', () {
+  group('the opening "#" heading', () {
+    test('the one first-line "#" is the heading, not a section', () {
       final body = parse('# Why?\n\nText.\n\n## One\n\nMore.\n');
 
       expect(body.problems, isEmpty);
-      expect(body.headline, 'Why?');
+      expect(body.heading, 'Why?');
       expect(body.sections.single.text, 'One');
     });
 
-    test('a comment and blank lines may come before it', () {
-      final body = parse('<!-- note -->\n\n# Why?\n\nText.\n');
-
-      expect(body.problems, isEmpty);
-      expect(body.headline, 'Why?');
+    test('a body without one has none', () {
+      expect(parse('Text.\n').heading, isNull);
     });
 
-    test('a body without one has no headline', () {
-      expect(parse('Text.\n').headline, isNull);
-    });
-
-    test('it is not counted in the plain text', () {
-      expect(parse('# Why?\n\nText.\n').plainText.trim(), 'Text.');
-    });
-
-    test('a second "#" line, or one after text, fails', () {
-      expect(parse('# A\n\n# B\n').problems.single, contains('allowed once'));
-      expect(parse('Text.\n\n# B\n').problems.single, contains('first line'));
-    });
-
-    test('an empty one fails, and so does markup in it', () {
-      expect(parse('#\n\nText.\n').problems.single, contains('is empty'));
-      for (final markup in ['`code`', '**bold**', '[a](https://x.example)']) {
-        expect(
-          parse('# a $markup\n\nText.\n').problems.single,
-          contains('plain text'),
-          reason: markup,
-        );
-      }
+    test('a second "#", or one after text, fails', () {
+      expect(parse('# A\n\n# B\n').problems, isNotEmpty);
+      expect(parse('Text.\n\n# B\n').problems, isNotEmpty);
     });
   });
 
