@@ -26,4 +26,7 @@ jobs:
       - name: dart test (apps/blog)
         run: dart test
         working-directory: apps/blog
+        env:
+          # The share card tests drive the runner's own Chrome.
+          CHROME: /usr/bin/google-chrome
 # Registered on GitHub by a branch push that touched this file (#2).

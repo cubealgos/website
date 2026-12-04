@@ -6,6 +6,17 @@ All notable changes to `blog` are documented in this file. The format follows
 
 ## Unreleased
 
+### Added
+
+- Every post and every language home gets a 1200 × 630 PNG share card beside the SVG, written by
+  `tool/emit_static.dart` (and so by `tool/build.dart`) with headless Chrome or Chromium from `CHROME` or
+  `PATH`, in the self-hosted Onest and DM Mono and the token colours. `og:image`, `twitter:image` and the
+  JSON-LD `image` point at the PNG, with `og:image:type`, `width`, `height`, `alt` and
+  `twitter:image:alt`; the JSON-LD image is an `ImageObject` with size and caption. Each card is measured in
+  the browser first: a title or answer that does not fit fails the build and names the post (`de/slug`)
+  and the part. With no browser the step fails with a message before anything is built. New string
+  `shareCardAlt` in `blog_strings.dart` (#10).
+
 ## 0.1.0 - 2026-12-02
 
 ### Added
