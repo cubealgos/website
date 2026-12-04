@@ -6,6 +6,8 @@ library;
 
 import 'dart:io';
 
+import 'package:blog/src/emit/share_card_png.dart';
+import 'package:blog/src/site/site_paths.dart';
 import 'package:path/path.dart' as p;
 
 /// One broken rule: [page] is the file, [message] says what is wrong.
@@ -34,6 +36,9 @@ final RegExp _cssUrl = RegExp(r'url\(\s*["\x27]?([^)"\x27]+)');
 /// - the only script is the JSON-LD data block; there is no `<style>`
 ///   element and no `style=` attribute;
 /// - every `canonical` and `alternate` address is on [origin];
+/// - every page names its share card in `og:image` and `twitter:image`: the
+///   same PNG on [origin], present in the build and
+///   [shareCardWidth] x [shareCardHeight] pixels;
 /// - the sitemap, `robots.txt`, one feed and the 404 page exist.
 List<Finding> checkBuiltSite(Directory buildDir, String origin) {
   final findings = <Finding>[];
@@ -41,7 +46,7 @@ List<Finding> checkBuiltSite(Directory buildDir, String origin) {
     if (entity is! File) continue;
     final rel = p.relative(entity.path, from: buildDir.path);
     if (rel.endsWith('.html')) {
-      _checkPage(rel, entity.readAsStringSync(), origin, findings);
+      _checkPage(rel, entity.readAsStringSync(), origin, buildDir, findings);
     } else if (rel.endsWith('.css')) {
       for (final m in _cssUrl.allMatches(entity.readAsStringSync())) {
         final url = m[1]!.trim();
@@ -67,7 +72,14 @@ List<Finding> checkBuiltSite(Directory buildDir, String origin) {
 
 bool _onSite(String url) => url.startsWith('/') && !url.startsWith('//');
 
-void _checkPage(String rel, String html, String origin, List<Finding> out) {
+void _checkPage(
+  String rel,
+  String html,
+  String origin,
+  Directory buildDir,
+  List<Finding> out,
+) {
+  final images = <String, String>{};
   for (final m in _tag.allMatches(html)) {
     final name = m[1]!.toLowerCase();
     final attrs = {
@@ -77,6 +89,12 @@ void _checkPage(String rel, String html, String origin, List<Finding> out) {
       out.add(Finding(rel, 'a style attribute on <$name>'));
     }
     if (name == 'style') out.add(Finding(rel, 'a <style> element'));
+    if (name == 'meta') {
+      final key = attrs['property'] ?? attrs['name'];
+      if (key == 'og:image' || key == 'twitter:image') {
+        images[key!] = attrs['content'] ?? '';
+      }
+    }
     if (name == 'script' && attrs['type'] != 'application/ld+json') {
       out.add(Finding(rel, 'an executable <script>'));
     }
@@ -97,5 +115,44 @@ void _checkPage(String rel, String html, String origin, List<Finding> out) {
         out.add(Finding(rel, '<link rel="$relation"> loads $href'));
       }
     }
+  }
+  _checkImages(rel, images, origin, buildDir, out);
+}
+
+void _checkImages(
+  String rel,
+  Map<String, String> images,
+  String origin,
+  Directory buildDir,
+  List<Finding> out,
+) {
+  for (final key in const ['og:image', 'twitter:image']) {
+    final url = images[key];
+    if (url == null) {
+      out.add(Finding(rel, 'has no $key'));
+      continue;
+    }
+    final prefix = '$origin/';
+    final file = url.startsWith(prefix) && url.endsWith('.png')
+        ? File(p.join(buildDir.path, url.substring(prefix.length)))
+        : null;
+    if (file == null) {
+      out.add(Finding(rel, '$key is not a PNG on the blog: $url'));
+    } else if (!file.existsSync()) {
+      out.add(Finding(rel, '$key names a file the build lacks: $url'));
+    } else {
+      final size = pngSize(file.readAsBytesSync());
+      if (size?.width != shareCardWidth || size?.height != shareCardHeight) {
+        out.add(
+          Finding(
+            rel,
+            '$key is not a ${shareCardWidth}x$shareCardHeight PNG: $url',
+          ),
+        );
+      }
+    }
+  }
+  if (images['og:image'] != images['twitter:image']) {
+    out.add(Finding(rel, 'og:image and twitter:image differ'));
   }
 }
