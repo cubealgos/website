@@ -172,7 +172,7 @@ void main() {
       expect(body, contains('<section class="answer" aria-label="In short">'));
       expect(body, contains('class="toc toc-wide"'));
       expect(body, contains('<details class="toc toc-small">'));
-      expect(body, contains('Contents · 9 sections'));
+      expect(body, contains('Contents · 8 sections'));
       expect(body, contains('href="#a-contract-only-ever-sees-numbers"'));
       // The posts name no next post and no update.
       expect(body, isNot(contains('<section class="next">')));
@@ -210,7 +210,7 @@ void main() {
 
       for (final word in [
         'Kurz gesagt',
-        'Inhalt · 9 Abschnitte',
+        'Inhalt · 8 Abschnitte',
         'Quellen',
         'Weitere Beiträge',
         'Hauptseite',

@@ -19,7 +19,7 @@ sources:
 Python addiert 0,1 und 0,2 und erhält 0,3, dann fünfzehn Nullen und eine Vier: `0.30000000000000004`. JavaScript gibt
 dasselbe aus. Wie addiert man also Geldbeträge ohne diese Vier? Dieser Beitrag geht der Vier auf den Grund, in drei
 Schritten: ein Drittel auf Papier, ein Zehntel in Halben, der Wert, den der Rechner tatsächlich speichert. Danach folgt
-die Lösung aus dem Reel, ganze Cent, und wo sie aufhört. Alle Ausgaben stammen aus einem eigenen Lauf mit Python 3.13.5
+die Lösung, ganze Cent, und wo sie aufhört. Alle Ausgaben stammen aus einem eigenen Lauf mit Python 3.13.5
 und Node.js 22.20.0; die Beträge sind erfunden.
 
 <!-- reel -->
@@ -110,7 +110,7 @@ Dieselbe Idee steckt in Ethereum. Laut ethereum.org ist Wei die kleinste möglic
 10^-18 Ether. Jede Transaktion trägt ein Feld für den Wert, und dieser Wert ist in Wei angegeben. Auch Kontostände
 werden in Wei geführt.
 
-Unser Lauf rechnet das Beispiel aus dem Reel in Wei nach:
+Unser Lauf rechnet 0,1 + 0,2 Ether in Wei nach:
 
 ```
 0,1 Ether  =  100000000000000000 Wei
@@ -148,12 +148,6 @@ in der Buchhaltung. Beachten Sie die Anführungszeichen: `Decimal("0.1")` ist ge
   oben zeigt.
 - **Geprüft haben wir Python und JavaScript.** Die Aussage über andere Sprachen stammt aus der Python-Dokumentation,
   nicht aus unserem Lauf.
-
-## Das nächste Erklärstück
-
-Jedes Reel von Cube Algos bekommt einen Beitrag wie diesen: den Mechanismus nachgerechnet, mit Quellen und Grenzen.
-Wenn Sie den nächsten per E-Mail bekommen möchten, tragen Sie sich unten ein. Sie erhalten zuerst eine E-Mail mit einem
-Bestätigungslink; erst nach dem Klick stehen Sie auf der Liste, und jede Mail enthält einen Link zum Abmelden.
 
 ## Quellen
 
