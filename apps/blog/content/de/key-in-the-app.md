@@ -149,12 +149,6 @@ einem Android- oder iOS-Paket liegt, war nicht Teil dieses Laufs.
 - **Das war kein mobiler Build.** Der Lauf hat nativen Dart-Code für Linux kompiliert. Die Warnung für Flutters eigene
   Ziele steht in der Flutter-Dokumentation; der Lauf zeigt den Mechanismus, nicht jede Plattform.
 
-## Das nächste Erklärstück
-
-Jedes Reel von Cube Algos bekommt einen Beitrag wie diesen: den Mechanismus nachgerechnet, mit Quellen und Grenzen.
-Wenn Sie den nächsten per E-Mail bekommen möchten, tragen Sie sich unten ein. Sie erhalten zuerst eine E-Mail mit einem
-Bestätigungslink; erst nach dem Klick stehen Sie auf der Liste, und jede Mail enthält einen Link zum Abmelden.
-
 ## Quellen
 
 - Flutter docs, [„Obfuscate Dart code“](https://docs.flutter.dev/deployment/obfuscate): was Obfuscation umbenennt, die
