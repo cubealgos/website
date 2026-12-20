@@ -131,6 +131,27 @@ void main() {
     expect(parsed.files, lock.files);
     expect(parsed.encode(), written);
     expect(parsed.files['tokens.css'], sha256Hex(utf8.encode(':root{}')));
+    expect(parsed.sums, sha256Hex(_release('v9.9.9')['SHA256SUMS']!));
+  });
+
+  test('a re-sync of a pinned tag whose SHA256SUMS changed fails', () async {
+    await expectLater(
+      syncBrand(
+        tag: 'v9.9.9',
+        fetch: (a) async => _release('v9.9.9')[a]!,
+        brandDir: Directory(p.join(tmp.path, 'brand')),
+        lockFile: File(p.join(tmp.path, lockFileName)),
+        pinnedSums: 'f' * 64,
+      ),
+      throwsA(
+        isA<BrandSyncException>().having(
+          (e) => e.message,
+          'message',
+          contains('SHA256SUMS of v9.9.9 changed'),
+        ),
+      ),
+    );
+    expect(File(p.join(tmp.path, lockFileName)).existsSync(), isFalse);
   });
 
   test('a deflated release unpacks the same', () async {
@@ -178,6 +199,16 @@ void main() {
   test('the committed web/brand/ matches brand.lock.json', () {
     final lock = parseLock(File(lockFileName).readAsStringSync());
     expect(checkBrand(Directory('web/brand'), lock), isEmpty);
+  });
+
+  test('brand.lock.json pins branding v2.0.0 by tag and checksum', () {
+    final lock = parseLock(File(lockFileName).readAsStringSync());
+    expect(lock.tag, 'v2.0.0');
+    // sha256 of the SHA256SUMS asset of github.com/cubealgos/branding v2.0.0.
+    expect(
+      lock.sums,
+      '2db917dac49ad5c4825b3e1f3428857714d852b26c16ffa1fe33c9ffa2426e97',
+    );
   });
 
   test('tokens.css names the self-hosted font families', () {

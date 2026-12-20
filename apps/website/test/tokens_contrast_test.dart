@@ -66,6 +66,27 @@ void main() {
     test('the focus ring is accent-text, not amber (${theme.key})', () {
       expect(theme.value['--color-focus'], theme.value['--color-accent-text']);
     });
+
+    test('the accent roles are navy, amber is the highlight only '
+        '(${theme.key})', () {
+      final navy = theme.key == 'light'
+          ? light['--color-primitive-navy']
+          : light['--color-primitive-navy-dark'];
+      for (final role in [
+        '--color-accent-fill',
+        '--color-accent-text',
+        '--color-focus',
+      ]) {
+        expect(theme.value[role], navy, reason: role);
+      }
+      final amber = light['--color-primitive-amber'];
+      final amberRoles = [
+        for (final e in theme.value.entries)
+          if (e.value == amber && !e.key.startsWith('--color-primitive-'))
+            e.key,
+      ];
+      expect(amberRoles, ['--color-highlight-fill']);
+    });
   }
 
   test('no easing token overshoots or bounces', () {

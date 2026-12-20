@@ -1130,7 +1130,8 @@ h3 {
   animation-delay: calc(var(--i, 0) * var(--duration-instant) * 0.6);
 }
 
-/* The amber underline under the key phrase: drawn left to right once. */
+/* The amber underline under the key phrase (the highlight role, the one small
+   amber accent on the site): drawn left to right once. */
 @keyframes draw {
   from {
     background-size: 0 0.12em;
@@ -1145,8 +1146,8 @@ h3 {
   /* An inline underline: the phrase wraps with the headline and every wrapped
      line gets its own segment (box-decoration-break: clone). */
   background-image: linear-gradient(
-    var(--color-accent-fill),
-    var(--color-accent-fill)
+    var(--color-highlight-fill),
+    var(--color-highlight-fill)
   );
   background-repeat: no-repeat;
   /* The bar sits just under the baseline, not at the bottom of the font box

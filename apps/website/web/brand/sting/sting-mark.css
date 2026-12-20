@@ -4,7 +4,7 @@
 .cas-outline { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linejoin: miter; stroke-dasharray: 1000; stroke-dashoffset: 0; opacity: 0; animation-name: cas-outline; }
 .cas-fillin { fill: currentColor; fill-rule: evenodd; opacity: 1; animation-name: cas-fillin; }
 .cas-press { transform-origin: 32px 32px; transform: scale(1); animation-name: cas-press; }
-.cas-echo { fill: none; stroke: var(--color-accent-fill, #D9831A); stroke-width: 2.5; transform-origin: 32px 32px; transform: scale(1.75); opacity: 0; animation-name: cas-echo; }
+.cas-echo { fill: none; stroke: var(--cas-echo, var(--color-accent-fill, #1F3C70)); stroke-width: 2.5; transform-origin: 32px 32px; transform: scale(1.75); opacity: 0; animation-name: cas-echo; }
 @keyframes cas-outline { 0% { stroke-dashoffset: 1000; opacity: 1; animation-timing-function: cubic-bezier(.65,0,.35,1); } 50% { stroke-dashoffset: 0; opacity: 1; } 63.889% { stroke-dashoffset: 0; opacity: 0; } 100% { stroke-dashoffset: 0; opacity: 0; } }
 @keyframes cas-fillin { 0% { opacity: 0; } 47.222% { opacity: 0; } 61.111% { opacity: 1; } 100% { opacity: 1; } }
 @keyframes cas-press { 0% { transform: scale(1); } 58.889% { transform: scale(1); animation-timing-function: cubic-bezier(.2,.8,.3,1); } 65.556% { transform: scale(1.06); animation-timing-function: cubic-bezier(.2,.8,.3,1); } 77.778% { transform: scale(1); } 100% { transform: scale(1); } }
