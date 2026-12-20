@@ -358,7 +358,8 @@ void main() {
 
   test('no page links the founder, the studio org or anything else', () {
     // The founder's own site and profiles went with About (decision 59); Home
-    // links the organisation of wearenotabank and the footer LinkedIn.
+    // links the organisation of wearenotabank and the footer LinkedIn, the
+    // auditor-package page the source of its viewer.
     final href = RegExp('<a [^>]*href="(https://[^"]*)"');
     final external = <String>{};
     for (final route in routes) {
@@ -375,12 +376,18 @@ void main() {
       }
       if (route.key != PageKey.post) external.addAll(urls);
     }
-    expect(external, {wearenotabankOrgUrl, linkedinCompanyUrl});
+    expect(external, {
+      wearenotabankOrgUrl,
+      linkedinCompanyUrl,
+      auditorViewerSourceUrl,
+    });
     for (final f in Directory(_buildDir).listSync(recursive: true)) {
       if (f is File && f.path.endsWith('.html')) {
         final html = f.readAsStringSync();
         // Links only: the Datenschutz still names kevinscheeren.de as an
         // example of a linked site.
+        // The one link into cubealgos on GitHub is the viewer's source.
+        final rest = html.replaceAll('href="$auditorViewerSourceUrl"', '');
         for (final gone in [
           'https://kevinscheeren.de',
           'https://github.com/kevinscheeren',
@@ -388,7 +395,7 @@ void main() {
           'https://github.com/cubealgos',
         ]) {
           expect(
-            html,
+            rest,
             isNot(contains('href="$gone')),
             reason: '${f.path}: $gone',
           );

@@ -14,6 +14,7 @@ import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 import 'package:website/src/auditor_package.dart';
 import 'package:website/src/copy/auditor_copy.dart';
+import 'package:website/src/outbound.dart';
 import 'package:website/src/routes.dart';
 
 import 'support/page_text.dart';
@@ -62,20 +63,38 @@ void main() {
         expect(frame, contains('title="${c.frameTitle}"'));
       });
 
-      test('says the company is invented and offers the source on request', () {
+      test('says the company is invented and links the viewer source', () {
         final text = mainBlocks(html).join(' ');
         expect(text, contains(lang == Lang.de ? 'erfunden' : 'invented'));
         expect(
           html,
           contains(
-            '<a href="${pathFor(PageKey.contact, lang)}">${c.sourceLink}</a>',
+            '<a rel="noreferrer" href="$auditorViewerSourceUrl">'
+            '${c.sourceLink}</a>. ${c.builderNote}',
           ),
         );
-        // No link to a repository: it is private.
+        expect(
+          text,
+          contains(lang == Lang.de ? 'noch privat' : 'still private'),
+        );
+        // The source link is the vendored viewer in this public repository,
+        // on development, never the private package builder.
+        expect(
+          auditorViewerSourceUrl,
+          'https://github.com/cubealgos/website/tree/development/'
+          'apps/website/web/${viewerDir.substring(0, viewerDir.length - 1)}',
+        );
         expect(html, isNot(contains('github.com/cubealgos/auditor')));
+        expect(text, isNot(contains('auf Anfrage')));
+        expect(text, isNot(contains('on request')));
       });
     });
   }
+
+  test('robots.txt keeps the bare viewer page out of search results', () {
+    final robots = File('$_buildDir/robots.txt').readAsStringSync();
+    expect(robots.split('\n'), contains('Disallow: /$viewerDir'));
+  });
 
   test('the viewer is built unchanged from web/auditor-package/viewer/', () {
     final src = Directory('web/$viewerDir');

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// The auditor-package page copy, EN and DE side by side (all rights
-/// reserved). The company in the demo packages is invented; the repository is
-/// private, so the page offers the source on request (a link to Contact)
-/// instead of a link to it.
+/// reserved). The company in the demo packages is invented. The page links the
+/// viewer's source in this public repository and says that the tool that
+/// builds the packages is still private.
 library;
 
 import 'package:website/src/routes.dart';
@@ -19,9 +19,11 @@ typedef AuditorCopy = ({
   /// The made-up company and what stays in the browser.
   String note,
 
-  /// The link text of the source request (to the contact page), after the
-  /// note.
+  /// The link text of the viewer's source on GitHub, after the note.
   String sourceLink,
+
+  /// After the source link: the package builder is still private.
+  String builderNote,
   String demoClean,
   String demoFlawed,
   String ownFile,
@@ -53,7 +55,8 @@ const Map<Lang, AuditorCopy> auditorCopy = {
         'figures and addresses. The file is read in this browser only: '
         'nothing is uploaded, and once the page has loaded it sends no further '
         'request.',
-    sourceLink: 'Source on request',
+    sourceLink: 'The source code of the viewer is on GitHub',
+    builderNote: 'The tool that builds the packages is still private.',
     demoClean: 'Open example: clean books',
     demoFlawed: 'Open example: books with errors',
     ownFile: 'Open your own file',
@@ -76,7 +79,8 @@ const Map<Lang, AuditorCopy> auditorCopy = {
         'Zahlen und Adressen. Die Datei wird nur in diesem Browser gelesen: '
         'Nichts wird hochgeladen, und nach dem Laden stellt die Seite keine '
         'Anfrage mehr.',
-    sourceLink: 'Quellcode auf Anfrage',
+    sourceLink: 'Der Quellcode des Viewers liegt auf GitHub',
+    builderNote: 'Das Werkzeug, das die Pakete erzeugt, ist noch privat.',
     demoClean: 'Beispiel öffnen: saubere Bücher',
     demoFlawed: 'Beispiel öffnen: Bücher mit Fehlern',
     ownFile: 'Eigene Datei öffnen',

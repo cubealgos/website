@@ -4,6 +4,7 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/server.dart';
 import 'package:website/src/auditor_package.dart';
 import 'package:website/src/copy/auditor_copy.dart';
+import 'package:website/src/outbound.dart';
 import 'package:website/src/page_meta.dart';
 import 'package:website/src/routes.dart';
 import 'package:website/src/widgets.dart';
@@ -32,8 +33,12 @@ class AuditorPage extends StatelessComponent {
           p([t(c.body)]),
           p(classes: 'note', [
             t('${c.note} '),
-            a(href: pathFor(PageKey.contact, lang), [t(c.sourceLink)]),
-            t('.'),
+            a(
+              href: auditorViewerSourceUrl,
+              attributes: const {'rel': 'noreferrer'},
+              [t(c.sourceLink)],
+            ),
+            t('. ${c.builderNote}'),
           ]),
           el('div', classes: 'actions ap-actions', [
             for (final (i, name) in demoNames.indexed)
