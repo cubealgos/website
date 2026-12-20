@@ -6,6 +6,8 @@ All notable changes to `blog` are documented in this file. The format follows
 
 ## Unreleased
 
+- `web/brand/tokens.css` follows the website's brand sync to branding v2.0.0: the accent roles are navy in both themes (`#1F3C70` light, `#8FB1EA` dark), so links, the accent bars and the share cards' accent read navy; amber is the new `highlight-fill` role, which the blog does not use (#14).
+
 ### Added
 
 - Every post and every language home gets a 1200 × 630 PNG share card beside the SVG, written by
