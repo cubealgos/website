@@ -11,6 +11,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
+import 'package:website/src/auditor_package.dart';
 import 'package:website/src/content/site_content.dart';
 import 'package:website/src/icons.dart';
 import 'package:website/src/outbound.dart';
@@ -68,6 +69,7 @@ void main() {
     final expected = [
       for (final r in routes) _fileFor(r.path),
       for (final r in retiredPages) '/${r.file}',
+      viewerSrc,
     ]..sort();
     expect(built, expected);
   });
@@ -273,6 +275,11 @@ void main() {
         ],
         _ when revealPages.contains(route.key) => [
           contains('src="/reveal.js"'),
+        ],
+        // The demo packages and the page's script (auditor_page_test).
+        PageKey.auditorPackage => [
+          contains('src="$demosScript"'),
+          contains('src="$pageScript"'),
         ],
         _ => isEmpty,
       }, reason: path);

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src blob: data:; frame-src 'none'; child-src 'none'; worker-src 'none'; connect-src 'none'; font-src 'none'; media-src 'none'; object-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prüfungspaket-Viewer</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="viewer.css">
+<script src="js/zip.js" defer></script>
+<script src="js/schemas.js" defer></script>
+<script src="js/verify.js" defer></script>
+<script src="js/render.js" defer></script>
+<script src="js/app.js" defer></script>
+</head>
+<body data-state="boot">
+<header class="bar">
+  <a class="brand" href="#/overview"><span class="brand-mark" aria-hidden="true"></span>Prüfungspaket-Viewer</a>
+  <span id="package-name" class="mono muted"></span>
+  <span class="local-note">Läuft nur in diesem Browser · nichts wird hochgeladen</span>
+  <button type="button" class="button" data-pick>Paket öffnen</button>
+  <input type="file" id="file-input" accept=".auditpkg,application/zip" hidden>
+</header>
+
+<main id="landing" class="landing">
+  <div class="drop card">
+    <p class="eyebrow">.auditpkg</p>
+    <h1>Prüfungspaket öffnen</h1>
+    <p class="lead">Datei hierher ziehen oder auswählen. Das Paket wird in diesem Browser entpackt und gegen sein
+      Manifest geprüft. Keine Datei verlässt den Rechner, und kein Inhalt des Pakets wird ausgeführt.</p>
+    <button type="button" class="button button-large" data-pick>Datei auswählen</button>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <noscript><p>Der Viewer braucht JavaScript.</p></noscript>
+  </div>
+  <div id="refusal"></div>
+</main>
+
+<div id="app" class="app">
+  <nav id="nav" class="nav" aria-label="Paketinhalt"></nav>
+  <main id="content" class="content"></main>
+</div>
+
+<div class="drop-overlay" aria-hidden="true"><p>Paket hier ablegen</p></div>
+</body>
+</html>

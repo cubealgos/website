@@ -8,6 +8,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
+import 'package:website/src/auditor_package.dart';
 import 'package:website/src/content/site_content.dart';
 import 'package:website/src/outbound.dart';
 import 'package:website/src/redirects.dart';
@@ -91,6 +92,10 @@ List<Finding> checkSite(Directory buildDir, {SiteContent? content}) {
   for (final f in buildDir.listSync(recursive: true)) {
     if (f is File && f.path.endsWith('.html')) {
       final rel = p.relative(f.path, from: root);
+      // The vendored auditor-package viewer is no page of this site: it is
+      // held to its own repository's tests (and below to the third-party,
+      // inline-style and storage rules), not to the page rules.
+      if (isVendoredViewer(rel.replaceAll(r'\', '/'))) continue;
       pages[rel] = _Page(rel, f.readAsStringSync());
     }
   }
@@ -492,7 +497,8 @@ void _checkThirdParty(Directory buildDir, List<Finding> out) {
 }
 
 /// The site's own CSS (every built stylesheet outside the vendored `brand/`
-/// directory; the sting's generated `brand/sting-mark.css` included) takes its
+/// and auditor-package viewer directories; the sting's generated
+/// `brand/sting-mark.css` included) takes its
 /// colours, durations and easings from the tokens (no hex, colour function,
 /// named colour, `ms`/`s` or easing literal) and animates only `transform` and
 /// `opacity`.
@@ -501,7 +507,7 @@ void _checkSiteStyles(Directory buildDir, List<Finding> out) {
   for (final f in buildDir.listSync(recursive: true)) {
     if (f is! File) continue;
     final rel = p.relative(f.path, from: root).replaceAll(r'\', '/');
-    if (rel.startsWith('brand/')) continue;
+    if (rel.startsWith('brand/') || isVendoredViewer(rel)) continue;
     if (!f.path.endsWith('.css')) continue;
     final text = f.readAsStringSync();
     for (final hit in hardCodedColours(text)) {

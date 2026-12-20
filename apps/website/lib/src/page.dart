@@ -2,6 +2,7 @@
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/server.dart';
+import 'package:website/src/auditor_package.dart';
 import 'package:website/src/chrome.dart';
 import 'package:website/src/content/site_content.dart';
 import 'package:website/src/copy/home_copy.dart';
@@ -10,6 +11,7 @@ import 'package:website/src/legal_content.dart';
 import 'package:website/src/legal_view.dart';
 import 'package:website/src/outbound.dart';
 import 'package:website/src/page_meta.dart';
+import 'package:website/src/pages/auditor_page.dart';
 import 'package:website/src/pages/blog_pages.dart';
 import 'package:website/src/pages/contact_page.dart';
 import 'package:website/src/pages/home_page.dart';
@@ -96,6 +98,12 @@ class PageShell extends StatelessComponent {
           if (key == PageKey.home) const script(src: '/sting.js'),
           // Sections rise in as they scroll into view; content pages only.
           if (revealPages.contains(key)) const script(src: '/reveal.js'),
+          // The demo packages load with the page (no request when one is
+          // opened); the page's script hands them to the framed viewer.
+          if (key == PageKey.auditorPackage) ...[
+            const script(src: demosScript, defer: true),
+            const script(src: pageScript, defer: true),
+          ],
           // The 404 pages are not indexed and are no equivalents of each other:
           // noindex, and neither a canonical nor hreflang alternates.
           if (key == PageKey.notFound)
@@ -145,6 +153,7 @@ class PageShell extends StatelessComponent {
                 lang: lang,
                 productNamed: productNamed,
               ),
+              PageKey.auditorPackage => AuditorPage(lang: lang),
               PageKey.blog => BlogIndexPage(lang: lang, content: content),
               PageKey.post => PostPage(
                 post: content.postBySlug(lang, route.slug!)!,

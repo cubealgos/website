@@ -19,5 +19,10 @@ It does not cover:
   rights reserved and are used under the terms of the `cubealgos/branding`
   repository (`assets/LICENSE.md`), not relicensed here.
 
+The auditor-package viewer under `apps/website/web/auditor-package/viewer/`
+is copied unchanged from the `auditor-package` repository of Cube Algos UG
+(haftungsbeschränkt), also licensed under the Apache License, Version 2.0;
+its `LICENSES.md` gives the origin of every file.
+
 Third-party dependencies keep their own licences; their licence texts are
 reproduced where redistribution requires it.
