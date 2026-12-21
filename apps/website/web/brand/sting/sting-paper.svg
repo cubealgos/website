@@ -16,7 +16,7 @@
   </style>
   <rect x="-28" y="-28" width="324.52" height="120" fill="#EDEEF1"/>
   <g>
-    <path class="a echo" stroke="#D9831A" d="M0 0H45.255L64 18.745V64H18.745L0 45.255Z"/>
+    <path class="a echo" stroke="#1F3C70" d="M0 0H45.255L64 18.745V64H18.745L0 45.255Z"/>
     <g class="a press">
       <path class="a outline" pathLength="1000" stroke="#16181D" d="M0 0H45.255L64 18.745V64H18.745L0 45.255Z"/>
       <path class="a outline" pathLength="1000" stroke="#16181D" d="M14 14H39.46L50 24.54V50H24.54L14 39.46Z"/>

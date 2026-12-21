@@ -4,6 +4,7 @@
 // in brand.lock.json. Never edit web/brand/ by hand.
 //
 //   fvm dart run tool/brand_sync.dart [--version vX.Y.Z]   download + verify + write
+//     (re-syncing the locked tag also checks SHA256SUMS against the lock's pin)
 //   fvm dart run tool/brand_sync.dart --check              offline: hash web/brand/ against the lock
 import 'dart:io';
 
@@ -43,6 +44,7 @@ Future<void> main(List<String> args) async {
       fetch: (asset) => fetchReleaseAsset(tag, asset),
       brandDir: brandDir,
       lockFile: lockFile,
+      pinnedSums: lock?.tag == tag ? lock?.sums : null,
     );
     stdout.writeln(
       'brand_sync: vendored ${result.files.length} files of $tag.',
