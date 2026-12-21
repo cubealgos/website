@@ -11,6 +11,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
+import 'package:website/src/auditor_package.dart';
 import 'package:website/src/content/site_content.dart';
 import 'package:website/src/icons.dart';
 import 'package:website/src/outbound.dart';
@@ -68,6 +69,7 @@ void main() {
     final expected = [
       for (final r in routes) _fileFor(r.path),
       for (final r in retiredPages) '/${r.file}',
+      viewerSrc,
     ]..sort();
     expect(built, expected);
   });
@@ -274,6 +276,11 @@ void main() {
         _ when revealPages.contains(route.key) => [
           contains('src="/reveal.js"'),
         ],
+        // The demo packages and the page's script (auditor_page_test).
+        PageKey.auditorPackage => [
+          contains('src="$demosScript"'),
+          contains('src="$pageScript"'),
+        ],
         _ => isEmpty,
       }, reason: path);
     }
@@ -308,9 +315,11 @@ void main() {
       '${linkedinCompanyUrl}about/',
       linkedinCompanyUrl.substring(0, linkedinCompanyUrl.length - 1),
       '$linkedinCompanyUrl?ref=x',
-      '$wearenotabankOrgUrl?ref=x',
-      '${wearenotabankOrgUrl}s',
-      '$wearenotabankOrgUrl/viem_dart',
+      '$volytUrl?ref=x',
+      '${volytUrl}en/',
+      // wearenotabank is no longer linked (owner, 2026-12-21).
+      'https://github.com/wearenotabank',
+      'https://github.com/wearenotabank/viem_dart',
       'https://github.com/cubealgos',
       'https://kevinscheeren.de/',
       'https://github.com/kevinscheeren',
@@ -351,7 +360,9 @@ void main() {
 
   test('no page links the founder, the studio org or anything else', () {
     // The founder's own site and profiles went with About (decision 59); Home
-    // links the organisation of wearenotabank and the footer LinkedIn.
+    // links Volyt and the footer LinkedIn, the auditor-package page the
+    // source of its viewer. wearenotabank is linked nowhere (owner,
+    // 2026-12-21).
     final href = RegExp('<a [^>]*href="(https://[^"]*)"');
     final external = <String>{};
     for (final route in routes) {
@@ -368,12 +379,14 @@ void main() {
       }
       if (route.key != PageKey.post) external.addAll(urls);
     }
-    expect(external, {wearenotabankOrgUrl, linkedinCompanyUrl});
+    expect(external, {volytUrl, linkedinCompanyUrl, auditorViewerSourceUrl});
     for (final f in Directory(_buildDir).listSync(recursive: true)) {
       if (f is File && f.path.endsWith('.html')) {
         final html = f.readAsStringSync();
         // Links only: the Datenschutz still names kevinscheeren.de as an
         // example of a linked site.
+        // The one link into cubealgos on GitHub is the viewer's source.
+        final rest = html.replaceAll('href="$auditorViewerSourceUrl"', '');
         for (final gone in [
           'https://kevinscheeren.de',
           'https://github.com/kevinscheeren',
@@ -381,7 +394,7 @@ void main() {
           'https://github.com/cubealgos',
         ]) {
           expect(
-            html,
+            rest,
             isNot(contains('href="$gone')),
             reason: '${f.path}: $gone',
           );
@@ -700,11 +713,11 @@ void main() {
       String registrable(String host) =>
           host.split('.').reversed.take(2).toList().reversed.join('.');
       final hosts = {
-        for (final u in [wearenotabankOrgUrl, linkedinCompanyUrl])
+        for (final u in [auditorViewerSourceUrl, linkedinCompanyUrl])
           registrable(Uri.parse(u).host),
       };
-      // The new link (the organisation of wearenotabank on GitHub) is to a
-      // provider the section already names; the open list needs no new
+      // The GitHub link (the source of the viewer) is to a provider the
+      // section already names; the open list needs no new
       // sentence (copy section 5, item 11). The text still names
       // kevinscheeren.de as an example, though no page links it any more.
       expect(hosts, {'github.com', 'linkedin.com'});

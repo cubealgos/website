@@ -122,12 +122,6 @@ contract, once deployed, has no private key of its own; it is controlled by its 
 - **Keeping the key elsewhere is a choice, not a rule of Ethereum.** Ethereum only requires a signature. Where the key
   lives, and who holds it, is up to whoever sets up the deployment.
 
-## Get the next explainer
-
-Every Cube Algos reel gets a post like this one: the mechanism worked through, with sources and limits. If you would like
-the next one by email, sign up below. You will first get an email with a confirmation link; you are only on the list
-after you click it, and every email has a link to unsubscribe.
-
 ## Sources
 
 - Claude Code Docs, ["Configure permissions"](https://code.claude.com/docs/en/permissions): deny, ask and allow, rules

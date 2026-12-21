@@ -44,6 +44,9 @@ jobs:
       - name: Build the static blog
         working-directory: apps/blog
         run: dart run tool/build.dart
+        env:
+          # The PNG share cards are drawn by the runner's own Chrome.
+          CHROME: /usr/bin/google-chrome
       - name: Check the built blog
         working-directory: apps/blog
         run: dart run tool/check_built.dart

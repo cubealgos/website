@@ -1,0 +1,112 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Content rendering on the cubealgos tokens (tokens.css): notebooks, Markdown, code, package files and long hashes.
+   The application shell and its components are in app.css. Navy is the accent, sky the highlight; status colours (danger, warning) are in app.css. */
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--color-bg); color: var(--color-fg); }
+body {
+  margin: 0; min-height: 100vh;
+  font: var(--font-weight-text) var(--font-scale-body-size)/var(--font-scale-body-line-height) var(--font-family-sans);
+}
+.mono, code, pre, kbd { font-family: var(--font-family-mono); }
+.muted { color: var(--color-muted); }
+a { color: var(--color-accent-text); text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--color-focus); outline-offset: 2px;
+}
+h1, h2, h3 { margin: 0 0 var(--spacing-3); font-weight: var(--font-weight-display); }
+h1 { font-size: var(--font-scale-h2-size); line-height: var(--font-scale-h2-line-height);
+  letter-spacing: var(--font-scale-h2-tracking); }
+h2 { font-size: var(--font-scale-h3-size); line-height: var(--font-scale-h3-line-height); }
+.eyebrow {
+  margin: 0 0 var(--spacing-2); color: var(--color-muted);
+  font: var(--font-scale-label-size)/var(--font-scale-label-line-height) var(--font-family-mono);
+  letter-spacing: var(--font-scale-label-tracking); text-transform: uppercase;
+}
+.lead { font-size: 1.0625rem; max-width: 60ch; margin: 0 0 var(--spacing-6); }
+/* ------------------------------------------------------------------ files and notebooks */
+.file-meta { display: flex; flex-wrap: wrap; gap: var(--spacing-2) var(--spacing-6); padding: var(--spacing-2) var(--spacing-4);
+  background: var(--color-card); border: 1px solid var(--color-rule); border-radius: var(--radius-sm);
+  font-size: var(--font-scale-small-size); color: var(--color-muted); }
+.file-meta > * { min-width: 0; overflow-wrap: anywhere; }
+.file-meta > :first-child { color: var(--color-fg); }
+.file-meta a { margin-left: auto; }
+.file-title { overflow-wrap: anywhere; }
+.cited { margin: 0; }
+.fail-text { color: var(--color-fg); background: var(--danger-soft); padding: 0 var(--spacing-1); }
+.file-text, .output-text, pre.code {
+  margin: 0; padding: var(--spacing-3) var(--spacing-4); overflow-x: auto; font-size: var(--font-scale-small-size);
+  line-height: var(--font-scale-small-line-height); white-space: pre; tab-size: 4;
+}
+.file-text { background: var(--color-card); border: 1px solid var(--color-rule); border-radius: var(--radius-sm); }
+.figure { background: var(--color-card); border: 1px solid var(--color-rule); padding: var(--spacing-4); }
+.figure img, .output-image, .md img { max-width: 100%; height: auto; display: block; }
+
+.notebook { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--spacing-4); }
+.cell-md { max-width: 75ch; }
+.cell-code { background: var(--color-card); border: 1px solid var(--color-rule); border-radius: var(--radius-sm); }
+.input, .output { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); }
+.prompt { padding: var(--spacing-3) var(--spacing-2); color: var(--color-muted); font: var(--font-scale-label-size)/1.9 var(--font-family-mono);
+  text-align: right; }
+.input .prompt { color: var(--color-accent-text); }
+.input pre.code { background: color-mix(in srgb, var(--color-bg) 60%, var(--color-card)); }
+.outputs { border-top: 1px solid var(--color-rule); }
+.output-body { min-width: 0; padding: var(--spacing-1) 0; }
+.output-body > .md { padding: var(--spacing-2) var(--spacing-4); }
+.output-image { padding: var(--spacing-2) var(--spacing-4); }
+.stderr { border-left: 3px solid var(--danger); background: var(--danger-soft); }
+.html-frame { display: block; width: 100%; height: 12rem; border: 0; background: #FBFBFC; resize: none; }
+.file-body > .html-frame { border: 1px solid var(--color-rule); min-height: 20rem; }
+
+.tok-keyword { color: var(--color-accent-text); font-weight: 600; }
+.tok-builtin { color: var(--color-accent-text); }
+.tok-string { color: var(--tok-string); }
+.tok-comment { color: var(--color-muted); font-style: italic; }
+.tok-number { color: var(--tok-number); }
+.tok-decorator { color: var(--color-muted); }
+/* Code colours from the brand: strings in a muted slate-blue, numbers in the accent; no amber. */
+:root { --tok-string: #2F5D8A; --tok-number: var(--color-accent-text); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --tok-string: #A9C7E6; } }
+:root[data-theme="dark"] { --tok-string: #A9C7E6; }
+
+.md > :first-child { margin-top: 0; }
+.md > :last-child { margin-bottom: 0; }
+.md h1 { font-size: var(--font-scale-h2-size); }
+.md h2 { font-size: var(--font-scale-h3-size); margin-top: var(--spacing-6); }
+.md p, .md ul, .md ol, .md blockquote, .md .table-wrap, .md pre { margin: 0 0 var(--spacing-3); }
+.md blockquote { padding-left: var(--spacing-4); border-left: 3px solid var(--color-rule); color: var(--color-muted); }
+.md code { font-size: .9em; background: var(--color-card); border: 1px solid var(--color-rule); padding: 0 .25em; border-radius: var(--radius-sm); }
+.md pre.code { background: var(--color-card); border: 1px solid var(--color-rule); }
+.md pre code { border: 0; padding: 0; background: none; }
+.blocked, .ext-link .ext-ref { color: var(--color-muted); }
+.blocked { display: inline-block; border: 1px dashed var(--color-rule); padding: 0 var(--spacing-2); font-size: var(--font-scale-small-size); }
+.blocked-ref, .ext-ref { font-family: var(--font-family-mono); font-size: var(--font-scale-label-size); margin-left: var(--spacing-2); }
+.ext-ref::before { content: "↗ "; }
+
+/* ------------------------------------------------------------------ tables inside rendered content */
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: var(--font-scale-small-size); }
+th, td { text-align: left; vertical-align: top; padding: var(--spacing-2) var(--spacing-3); border-bottom: 1px solid var(--color-rule); }
+th { font-weight: 600; color: var(--color-muted); }
+td.num, th.num, .align-right { text-align: right; font-variant-numeric: tabular-nums; }
+.align-center { text-align: center; }
+.data-table td { font-family: var(--font-family-mono); white-space: nowrap; }
+.data-table td .hash[aria-expanded="true"] { white-space: normal; }
+.csv { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--spacing-3); }
+.csv-comments { color: var(--color-muted); }
+.md-table { background: var(--color-card); border: 1px solid var(--color-rule); }
+
+/* ------------------------------------------------------------------ long hashes */
+/* A hash shows its start and end; a tap (or Enter) shows the whole value, broken across lines; the title holds it too. */
+.hash { font: inherit; font-family: var(--font-family-mono); color: inherit; background: none; border: 0; padding: 0;
+  cursor: pointer; text-decoration: underline dotted var(--color-muted); text-underline-offset: 3px; }
+.hash[aria-expanded="true"] { word-break: break-all; text-align: left; }
+
+@media (max-width: 52rem) {
+  .md h1 { font-size: var(--font-scale-h3-size); }
+  .md h2 { font-size: 1.125rem; }
+  .input, .output { grid-template-columns: minmax(0, 1fr); }
+  .prompt { text-align: left; padding: var(--spacing-1) var(--spacing-3) 0; line-height: 1.4; }
+  .output .prompt:empty { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

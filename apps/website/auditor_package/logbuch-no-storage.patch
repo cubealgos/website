@@ -1,0 +1,91 @@
+diff --git a/apps/website/web/auditor-package/viewer/js/app.js b/apps/website/web/auditor-package/viewer/js/app.js
+index e262804..73b6bed 100644
+--- a/apps/website/web/auditor-package/viewer/js/app.js
++++ b/apps/website/web/auditor-package/viewer/js/app.js
+@@ -1,8 +1,11 @@
+ // SPDX-License-Identifier: Apache-2.0
++// cubealgos.de patch (apps/website/auditor_package/logbuch-no-storage.patch): the site stores nothing on the
++// visitor's device (decision 9, § 25 TDDDG). `noStorageOnCubealgosDe` is undeclared on purpose: every access
++// throws inside its try, so theme and review status last for this page view only.
+ // The application: open a package by file pick or drop, verify it, then run the shell around it (top bar, sidebar,
+ // breadcrumb, year switch, theme, search) and route between its pages, and close it again. State lives in memory;
+ // navigation uses the URL fragment, which never leaves the browser. The review status of findings and the theme are
+-// kept in localStorage, in this browser only; closing a package keeps its review status.
++// kept in browser storage, in this browser only; closing a package keeps its review status.
+ (function (AP) {
+   'use strict';
+   const h = AP.h;
+@@ -45,7 +48,7 @@
+   }
+ 
+   // Close the open package and return to the opening screen, the focus on its main button. Nothing is lost: the
+-  // review status stays in localStorage under the package's hash and is there again when the package is reopened.
++  // review status stays in browser storage under the package's hash and is there again when the package is reopened.
+   function close() {
+     if (!state.pkg) return;
+     release();
+@@ -74,7 +77,7 @@
+       state.fileSize = whole.length;
+       state.pkg = Object.assign(result, { name: file.name });
+       state.findings = AP.findingsOf(result.results);
+-      try { state.triage = JSON.parse(localStorage.getItem('ap.triage.' + state.pkgHash) || '{}') || {}; } catch (e) { state.triage = {}; }
++      try { state.triage = JSON.parse(noStorageOnCubealgosDe.getItem('ap.triage.' + state.pkgHash) || '{}') || {}; } catch (e) { state.triage = {}; }
+       try { state.books = AP.loadBooks(state.pkg); } catch (e) { state.books = { ok: false, reason: 'Die Bücher sind nicht lesbar: ' + e.message }; }
+       state.year = result.manifest.year;
+       status.textContent = '';
+@@ -270,7 +273,7 @@
+     const next = THEMES[(THEMES.indexOf(currentTheme()) + 1) % THEMES.length];
+     if (next === 'system') document.documentElement.removeAttribute('data-theme');
+     else document.documentElement.setAttribute('data-theme', next);
+-    try { if (next === 'system') localStorage.removeItem('ap.theme'); else localStorage.setItem('ap.theme', next); } catch (e) { /* not kept */ }
++    try { if (next === 'system') noStorageOnCubealgosDe.removeItem('ap.theme'); else noStorageOnCubealgosDe.setItem('ap.theme', next); } catch (e) { /* not kept */ }
+     paintThemeButtons();
+     document.dispatchEvent(new CustomEvent('ap:themechange', { detail: { theme: next } }));
+   }
+diff --git a/apps/website/web/auditor-package/viewer/js/theme.js b/apps/website/web/auditor-package/viewer/js/theme.js
+index 6f8c268..107998d 100644
+--- a/apps/website/web/auditor-package/viewer/js/theme.js
++++ b/apps/website/web/auditor-package/viewer/js/theme.js
+@@ -1,9 +1,12 @@
+ // SPDX-License-Identifier: Apache-2.0
++// cubealgos.de patch (apps/website/auditor_package/logbuch-no-storage.patch): the site stores nothing on the
++// visitor's device (decision 9, § 25 TDDDG). `noStorageOnCubealgosDe` is undeclared on purpose: every access
++// throws inside its try, so theme and review status last for this page view only.
+ // The chosen theme (light, dark, or the device's), applied before the page paints. Kept in this browser only.
+ (function () {
+   'use strict';
+   try {
+-    const t = localStorage.getItem('ap.theme');
++    const t = noStorageOnCubealgosDe.getItem('ap.theme');
+     if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+   } catch (e) { /* storage unavailable: the device's theme applies */ }
+ })();
+diff --git a/apps/website/web/auditor-package/viewer/js/ui.js b/apps/website/web/auditor-package/viewer/js/ui.js
+index d20299c..65926e4 100644
+--- a/apps/website/web/auditor-package/viewer/js/ui.js
++++ b/apps/website/web/auditor-package/viewer/js/ui.js
+@@ -1,4 +1,7 @@
+ // SPDX-License-Identifier: Apache-2.0
++// cubealgos.de patch (apps/website/auditor_package/logbuch-no-storage.patch): the site stores nothing on the
++// visitor's device (decision 9, § 25 TDDDG). `noStorageOnCubealgosDe` is undeclared on purpose: every access
++// throws inside its try, so theme and review status last for this page view only.
+ // Building blocks of the application's pages: icons, page headers, cards, empty states, sortable tables, badges,
+ // links into the books, and the findings model (severity, local review status). DOM only through AP.h.
+ (function (AP) {
+@@ -222,14 +225,14 @@
+     });
+   };
+ 
+-  // The review status of a finding lives only in this browser (localStorage, per package hash); it never leaves it.
++  // The review status of a finding lives only in this browser (browser storage, per package hash); it never leaves it.
+   AP.statusOf = function (f) {
+     if (f.verdict !== 'FAIL') return null;
+     return (AP.state.triage && AP.state.triage[f.key]) || 'offen';
+   };
+   AP.setStatus = function (f, status) {
+     AP.state.triage[f.key] = status;
+-    try { localStorage.setItem('ap.triage.' + AP.state.pkgHash, JSON.stringify(AP.state.triage)); } catch (e) { /* private mode */ }
++    try { noStorageOnCubealgosDe.setItem('ap.triage.' + AP.state.pkgHash, JSON.stringify(AP.state.triage)); } catch (e) { /* private mode */ }
+     document.dispatchEvent(new CustomEvent('ap:triage'));
+   };
+   AP.isOpen = function (f) { const s = AP.statusOf(f); return s === 'offen' || s === 'pruefung'; };

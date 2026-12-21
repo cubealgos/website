@@ -12,6 +12,7 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
+import 'package:website/src/auditor_package.dart';
 
 String _hex(int c) => c.toRadixString(16).toUpperCase().padLeft(4, '0');
 
@@ -66,7 +67,9 @@ Set<int> charsOf(File file) {
 }
 
 /// Runs every check; [copyPaths] are files or directories (`.md`, `.html`)
-/// whose text must be covered. Returns the findings (empty is ok).
+/// whose text must be covered. In a directory, Logbuch (the vendored
+/// auditor-package viewer) is left out: it embeds its own font subsets.
+/// Returns the findings (empty is ok).
 List<String> checkFontCoverage({
   required Directory repoRoot,
   List<String> copyPaths = const [],
@@ -86,7 +89,11 @@ List<String> checkFontCoverage({
     final files = switch (type) {
       FileSystemEntityType.directory => [
         for (final f in Directory(path).listSync(recursive: true))
-          if (f is File && (f.path.endsWith('.md') || f.path.endsWith('.html')))
+          if (f is File &&
+              (f.path.endsWith('.md') || f.path.endsWith('.html')) &&
+              !isVendoredViewer(
+                p.relative(f.path, from: path).replaceAll(r'\', '/'),
+              ))
             f,
       ],
       FileSystemEntityType.file => [File(path)],

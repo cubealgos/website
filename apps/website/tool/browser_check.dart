@@ -21,6 +21,10 @@
 //    background-size animate; button press and hover;
 //  * the retired About URLs, opened in the browser, end on the home page of
 //    their language;
+//  * the auditor-package page, both languages: each demo button, the file pick
+//    and a drop open a package in the framed viewer, every view of the viewer
+//    is visited, and after the load event the page and its frames make no
+//    network request (only `blob:` and `data:` URLs);
 //  * reveal on scroll: scrolling each content page to the bottom leaves every
 //    `.reveal` element at opacity 1; with reduced motion or JavaScript off
 //    (`--blink-settings=scriptEnabled=false`) they are visible without
@@ -29,14 +33,17 @@
 // `--screenshots <dir>` also writes the content pages EN/DE at 375 and 1280,
 // light and dark.
 // Run: `fvm dart run tool/browser_check.dart [--screenshots <dir>]`.
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:website/src/auditor_package.dart';
 import 'package:website/src/content/site_content.dart';
 import 'package:website/src/copy/home_copy.dart';
 import 'package:website/src/page.dart' show revealPages;
 import 'package:website/src/redirects.dart';
 import 'package:website/src/routes.dart';
 
+import 'src/auditor_demos.dart';
 import 'src/chrome.dart';
 import 'src/static_server.dart';
 
@@ -49,6 +56,7 @@ const List<PageKey> _shotPages = [
   PageKey.blog,
   PageKey.post,
   PageKey.contact,
+  PageKey.auditorPackage,
   PageKey.notFound,
 ];
 
@@ -352,6 +360,11 @@ Future<void> main(List<String> args) async {
       ..addAll(await _redirectChecks(page, base))
       ..addAll(await _iconChecks(page, base));
 
+    // 7. The auditor-package page opens packages without a request.
+    for (final lang in Lang.values) {
+      failures.addAll(await _auditorChecks(chrome, base, lang));
+    }
+
     // 5. Screenshots for review (optional).
     if (shots != null) {
       for (final route in shotRoutes) {
@@ -393,6 +406,15 @@ Future<void> main(List<String> args) async {
                 Duration(milliseconds: key == PageKey.home ? 1500 : 400),
               );
               await shot.screenshot('$shots/$name.png');
+              // The auditor-package page once more with the flawed demo open.
+              if (key == PageKey.auditorPackage) {
+                await shot.eval(
+                  'document.querySelector('
+                  '${_js('[data-demo="${demoNames.last}"]')}).click()',
+                );
+                await Future<void>.delayed(const Duration(seconds: 2));
+                await shot.screenshot('$shots/$name-demo.png');
+              }
             }
           }
         }
@@ -492,6 +514,127 @@ Future<List<String>> _revealChecks(
   return out;
 }
 
+// --- Auditor package ---------------------------------------------------------
+
+/// The state of the framed viewer: its `body[data-state]` and package name.
+const _viewerState = '''
+(() => {
+  const d = document.getElementById('ap-viewer').contentDocument;
+  return {
+    state: d.body.dataset.state,
+    name: d.getElementById('package-name').textContent,
+  };
+})()
+''';
+
+/// Opens every demo, a picked file and a dropped file on the auditor-package
+/// page in [lang], visits every view of the viewer for each, and fails on any
+/// request after the load event that is not `blob:` or `data:`.
+Future<List<String>> _auditorChecks(
+  Chrome chrome,
+  String base,
+  Lang lang,
+) async {
+  final failures = <String>[];
+  final path = pathFor(PageKey.auditorPackage, lang);
+  final page = await chrome.newPage();
+  await page.setViewport(1280, 800);
+  await page.setMedia();
+  await page.send('Network.enable');
+  await page.send('DOM.enable');
+  var loaded = false;
+  final late = <String>[];
+  var during = 0;
+  final sub = page.events
+      .where((e) => e['method'] == 'Network.requestWillBeSent')
+      .listen((e) {
+        final params = e['params']! as Map<String, dynamic>;
+        final url = (params['request']! as Map<String, dynamic>)['url'];
+        if (!loaded) {
+          during++;
+        } else if (!'$url'.startsWith('blob:') && !'$url'.startsWith('data:')) {
+          late.add('$url');
+        }
+      });
+
+  Future<void> expectOpened(String how, String name) async {
+    Map<String, dynamic>? s;
+    for (var i = 0; i < 100; i++) {
+      s = await page.evalMap(_viewerState);
+      if (s['state'] == 'ready' && s['name'] == name) break;
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+    if (s?['state'] != 'ready' || s?['name'] != name) {
+      failures.add('auditor $path: $how did not open $name: $s');
+      return;
+    }
+    // Every view: the overview, each section, the checks and the files.
+    final hrefs =
+        (await page.eval(
+              "[...document.getElementById('ap-viewer').contentDocument"
+              ".querySelectorAll('.nav-link')]"
+              ".map(a => a.getAttribute('href'))",
+            ))!
+            as List<Object?>;
+    for (final href in hrefs) {
+      await page.eval(
+        "document.getElementById('ap-viewer').contentWindow.location.hash = "
+        '${_js('$href')}',
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+    }
+    if (hrefs.length < 3) {
+      failures.add('auditor $path: $how: only ${hrefs.length} views');
+    }
+  }
+
+  try {
+    await page.goto('$base$path');
+    loaded = true;
+    if (during == 0) failures.add('auditor $path: no request was recorded');
+    for (final name in demoNames) {
+      await page.eval(
+        'document.querySelector(${_js('[data-demo="$name"]')}).click()',
+      );
+      await expectOpened('the demo button', name);
+    }
+    // The file pick: the page's own input, as a visitor's choice sets it.
+    final doc = await page.send('DOM.getDocument');
+    final input = await page.send('DOM.querySelector', {
+      'nodeId': (doc['root']! as Map<String, dynamic>)['nodeId'],
+      'selector': '#ap-file',
+    });
+    await page.send('DOM.setFileInputFiles', {
+      'nodeId': input['nodeId'],
+      'files': [File('$demosSourceDir/${demoNames.last}').absolute.path],
+    });
+    await expectOpened('the file pick', demoNames.last);
+    // A drop on the page, outside the frame.
+    await page.eval('''
+(() => {
+  const name = ${_js(demoNames.first)};
+  const bin = atob(window.AP_DEMOS[name]);
+  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  const dt = new DataTransfer();
+  dt.items.add(new File([bytes], name));
+  document.querySelector('h1').dispatchEvent(
+    new DragEvent('drop', {dataTransfer: dt, bubbles: true, cancelable: true}));
+})()
+''');
+    await expectOpened('a drop', demoNames.first);
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+  } finally {
+    await sub.cancel();
+  }
+  for (final url in late) {
+    failures.add('auditor $path: request after load: $url');
+  }
+  return failures;
+}
+
+/// [s] as a JavaScript string literal (JSON strings are JavaScript).
+String _js(String s) => jsonEncode(s);
+
 // --- Retired pages -----------------------------------------------------------
 
 /// Each retired page, opened in the browser, ends on the home page of its
@@ -508,7 +651,10 @@ Future<List<String>> _redirectChecks(ChromePage page, String base) async {
       path = (await page.eval('location.pathname'))! as String;
     }
     final lang = await page.eval('document.documentElement.lang');
-    final h1 = await page.eval("document.querySelector('h1')?.textContent");
+    // The renderer wraps a long H1 in the source: compare collapsed text.
+    final h1 = await page.eval(
+      r"document.querySelector('h1')?.textContent.replace(/\s+/g, ' ').trim()",
+    );
     if (path != r.target ||
         lang != r.lang.code ||
         h1 != headlineText(homeHeadline(r.lang))) {
@@ -814,8 +960,13 @@ Future<List<String>> _motionChecks(
       final page = await session();
       await page.goto('$base${route.path}');
       final s = await page.evalMap(_stingState);
-      // The content pages carry reveal.js (one script), the rest none.
-      final scripts = revealPages.contains(route.key) ? 1 : 0;
+      // The content pages carry reveal.js (one script), the auditor-package
+      // page its demos and page.js (two), the rest none.
+      final scripts = revealPages.contains(route.key)
+          ? 1
+          : route.key == PageKey.auditorPackage
+          ? 2
+          : 0;
       if (s['marks'] != 0 || s['scripts'] != scripts) {
         out.add('${route.path} ($mode): sting on a non-home page: $s');
       }

@@ -53,9 +53,8 @@ class BackLink extends StatelessComponent {
 Component t(String value) => Component.text(value);
 
 /// The words that must never be split by the browser's automatic hyphenation:
-/// the product's name (wearenotabank `DEC-082` D2: "bank" is never set apart),
-/// its library viem_dart and the founder's name.
-const noHyphenTerms = ['wearenotabank', 'viem_dart', 'Kevin Scheeren'];
+/// the founder's name.
+const noHyphenTerms = ['Kevin Scheeren'];
 
 final _noHyphen = RegExp(noHyphenTerms.map(RegExp.escape).join('|'));
 
@@ -79,12 +78,12 @@ List<Component> noHyphen(String text) {
 /// A clownfish pose from the vendored brand assets, always decorative (empty
 /// alt text, hidden from assistive technology: the adjacent text carries the
 /// meaning). The animated SVGs stop and show their key frame under reduced
-/// motion on their own. Use [onAmber] only on an amber ground.
+/// motion on their own. Use [onHighlight] only on a highlight (sky) ground.
 class Fish extends StatelessComponent {
   /// Creates the fish in [pose] (`idle`, `swimming`, `happy`, `confused`).
   const new({
     required this.pose,
-    this.onAmber = false,
+    this.onHighlight = false,
     this.classes,
     super.key,
   });
@@ -92,15 +91,16 @@ class Fish extends StatelessComponent {
   /// The pose file name without extension.
   final String pose;
 
-  /// Whether to use the on-amber variant.
-  final bool onAmber;
+  /// Whether to use the white fish for a highlight ground (the release keeps
+  /// it in the `on-amber/` folder so no path breaks).
+  final bool onHighlight;
 
   /// Extra CSS classes.
   final String? classes;
 
   @override
   Component build(BuildContext context) => img(
-    src: '/brand/fish/animated/${onAmber ? 'on-amber/' : ''}$pose.svg',
+    src: '/brand/fish/animated/${onHighlight ? 'on-amber/' : ''}$pose.svg',
     alt: '',
     classes: 'fish-img ${classes ?? ''}'.trim(),
     width: 144,

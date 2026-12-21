@@ -18,7 +18,7 @@ sources:
 
 Python adds 0.1 and 0.2 and gets 0.3, fifteen zeros, and a four: `0.30000000000000004`. JavaScript prints the same.
 So how do you add money without that four? This post traces the four back in three steps: a third on paper, a tenth in
-halves, and the value the computer actually stores. Then comes the fix from the reel, whole cents, and where it stops
+halves, and the value the computer actually stores. Then comes the fix, whole cents, and where it stops
 working. Every output shown comes from our own run with Python 3.13.5 and Node.js 22.20.0; the amounts are made up.
 
 <!-- reel -->
@@ -109,7 +109,7 @@ Ethereum works on the same idea. According to ethereum.org, wei is the smallest 
 10^-18 ether. Every transaction has a value field, and that value is denominated in wei. Account balances are shown in
 wei too.
 
-Our run does the reel's sum in wei:
+Our run does 0.1 + 0.2 ether in wei:
 
 ```
 0.1 ether  =  100000000000000000 wei
@@ -147,12 +147,6 @@ float's already rounded value.
   above shows.
 - **We checked Python and JavaScript.** The statement about other languages comes from the Python documentation, not
   from our run.
-
-## Get the next explainer
-
-Every Cube Algos reel gets a post like this one: the mechanism worked through, with sources and limits. If you would like
-the next one by email, sign up below. You will first get an email with a confirmation link; you are only on the list
-after you click it, and every email has a link to unsubscribe.
 
 ## Sources
 

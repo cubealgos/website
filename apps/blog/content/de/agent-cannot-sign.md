@@ -127,12 +127,6 @@ Schlüssel hat. Ein Contract hat nach dem Deployment keinen eigenen privaten Sch
 - **Den Schlüssel woanders zu verwahren, ist eine Entscheidung, keine Regel von Ethereum.** Ethereum verlangt nur eine
   Signatur. Wo der Schlüssel liegt und wer ihn hat, legt fest, wer das Deployment einrichtet.
 
-## Das nächste Erklärstück
-
-Jedes Reel von Cube Algos bekommt einen Beitrag wie diesen: den Mechanismus nachgerechnet, mit Quellen und Grenzen.
-Wenn Sie den nächsten per E-Mail bekommen möchten, tragen Sie sich unten ein. Sie erhalten zuerst eine E-Mail mit einem
-Bestätigungslink; erst nach dem Klick stehen Sie auf der Liste, und jede Mail enthält einen Link zum Abmelden.
-
 ## Quellen
 
 - Claude Code Docs, [„Configure permissions“](https://code.claude.com/docs/en/permissions): deny, ask und allow, Regeln

@@ -19,5 +19,14 @@ It does not cover:
   rights reserved and are used under the terms of the `cubealgos/branding`
   repository (`assets/LICENSE.md`), not relicensed here.
 
+Logbuch, the auditor-package viewer under
+`apps/website/web/auditor-package/viewer/`, is copied from the
+`auditor-package` repository of Cube Algos UG (haftungsbeschränkt), also
+licensed under the Apache License, Version 2.0, with one local patch that
+keeps it from storing anything in the browser
+(`apps/website/auditor_package/logbuch-no-storage.patch`); its `LICENSES.md`
+gives the origin of every file. Its embedded Onest and DM Mono fonts are
+licensed under the SIL Open Font License 1.1 (`viewer/fonts/`).
+
 Third-party dependencies keep their own licences; their licence texts are
 reproduced where redistribution requires it.

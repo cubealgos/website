@@ -12,6 +12,7 @@ import 'dart:io';
 
 import 'package:test/test.dart';
 import 'package:website/src/content/site_content.dart';
+import 'package:website/src/copy/home_copy.dart';
 import 'package:website/src/routes.dart';
 
 import 'support/page_text.dart';
@@ -68,17 +69,9 @@ void main() {
     expect(_forbidden[Lang.de]!.hasMatch('Hohe Rendite, garantiert'), isTrue);
     expect(_forbidden[Lang.en]!.hasMatch('Powered by Chainlink'), isTrue);
     expect(_forbidden[Lang.en]!.hasMatch('A recommended token'), isTrue);
-    // The product's name holds "bank" in one word: no word boundary, no hit
-    // (wearenotabank `DEC-082`); "bank" on its own is still caught.
+    // "bank" on its own is caught in both languages.
     for (final lang in Lang.values) {
-      expect(
-        _forbidden[lang]!.hasMatch(
-          'Cube Algos ist das Studio hinter wearenotabank, the studio behind '
-          'wearenotabank, github.com/wearenotabank',
-        ),
-        isFalse,
-      );
-      expect(_forbidden[lang]!.hasMatch('wearenotabank is a bank'), isTrue);
+      expect(_forbidden[lang]!.hasMatch('this is a bank'), isTrue);
     }
     // Intended: licence rows, the "no guarantee" talk of the post, MF-8.
     expect(
@@ -96,4 +89,27 @@ void main() {
       isFalse,
     );
   });
+
+  // The product lines, Volyt's pre-launch line among them: the word list
+  // above, and no banking vocabulary. Volyt is a money app before its launch;
+  // a line that spoke of an account, a balance or a deposit would read as a
+  // deposit business (KWG), so the row carries none of these words.
+  // (wearenotabank D5 was the first reason; the site no longer names it.)
+  final banking = RegExp(
+    'Konto|Guthaben|Einlage|Kredit|Zins|Sparen|IBAN|Karte|Neobank|'
+    r'\baccount|balance|deposit|credit|interest|savings|\bcard\b|neobank',
+    caseSensitive: false,
+  );
+  for (final lang in Lang.values) {
+    test('the product lines of ${lang.code} pass the regulatory words', () {
+      final entries = homeProducts(lang);
+      expect(entries.map((e) => e.key), contains(ProductKey.volyt));
+      for (final e in entries) {
+        for (final text in [e.name, e.object, e.status]) {
+          expect(_forbidden[lang]!.hasMatch(text), isFalse, reason: text);
+          expect(banking.hasMatch(text), isFalse, reason: text);
+        }
+      }
+    });
+  }
 }

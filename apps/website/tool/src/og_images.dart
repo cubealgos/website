@@ -2,7 +2,7 @@
 
 /// The share images (1200 x 630 PNG, one per language), built from the
 /// vendored brand assets: the horizontal logo lockup and the language's home
-/// H1 in Onest 800 on paper, with an amber rule, rendered by headless Chrome.
+/// H1 in Onest 800 on paper, with a navy rule, rendered by headless Chrome.
 ///
 /// Chrome's rasteriser differs slightly between platforms, so freshness is
 /// checked on the *inputs*: [inputsDigest] hashes the exact HTML (text, colours
@@ -44,7 +44,7 @@ String imageHtml(Lang lang, {String fontBase = '../../fonts'}) {
   final css = File('web/brand/tokens.css').readAsStringSync();
   final paper = _token(css, 'paper');
   final ink = _token(css, 'ink');
-  final amber = _token(css, 'amber');
+  final navy = _token(css, 'navy');
   final muted = _token(css, 'muted');
   final lockup = File('web/brand/logo/lockup-horizontal.svg')
       .readAsStringSync()
@@ -68,8 +68,8 @@ body{background:$paper;color:$ink;font-family:Onest,sans-serif;position:relative
 .logo{position:absolute;left:80px;top:72px;width:268px;height:64px;color:$ink}
 .logo svg{width:100%;height:100%;display:block}
 .eyebrow{position:absolute;left:80px;top:168px;width:1000px;font-family:"DM Mono",monospace;font-size:22px;line-height:1.3;letter-spacing:0.08em;text-transform:uppercase;color:$muted}
-h1{position:absolute;left:80px;top:256px;width:1040px;font-weight:800;font-size:72px;line-height:1.1;letter-spacing:-0.02em}
-.rule{position:absolute;left:80px;bottom:112px;width:176px;height:12px;background:$amber}
+h1{position:absolute;left:80px;top:256px;width:1040px;font-weight:800;font-size:56px;line-height:1.15;letter-spacing:-0.02em}
+.rule{position:absolute;left:80px;bottom:112px;width:176px;height:12px;background:$navy}
 .url{position:absolute;left:80px;bottom:52px;font-family:"DM Mono",monospace;font-size:26px;color:$muted}
 </style></head><body>
 <div class="logo">$lockup</div>

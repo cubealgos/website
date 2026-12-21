@@ -156,12 +156,6 @@ zusätzlich aus den Kurvenparametern und Schritten des EIP ausgeschrieben und be
 - **Der Lauf ist kein Handy.** Ein Software-Schlüssel hat den Chip vertreten, ein Contract oder eine Blockchain war nicht
   beteiligt. Die Antworten oben stammen aus Code, der dem EIP folgt, nicht von einem Ethereum-Knoten.
 
-## Das nächste Erklärstück
-
-Jedes Reel von Cube Algos bekommt einen Beitrag wie diesen: den Mechanismus nachgerechnet, mit Quellen und Grenzen.
-Wenn Sie den nächsten per E-Mail bekommen möchten, tragen Sie sich unten ein. Sie erhalten zuerst eine E-Mail mit einem
-Bestätigungslink; erst nach dem Klick stehen Sie auf der Liste, und jede Mail enthält einen Link zum Abmelden.
-
 ## Quellen
 
 - Ethereum Improvement Proposals, [„EIP-7951: Precompile for secp256r1 Curve Support“](https://eips.ethereum.org/EIPS/eip-7951):

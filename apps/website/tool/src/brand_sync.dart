@@ -3,8 +3,10 @@
 /// Vendors a pinned `cubealgos/branding` release into `web/brand/`.
 ///
 /// The release assets are verified against the release's `SHA256SUMS` before
-/// anything is written; `brand.lock.json` records the tag and the sha256 of
-/// every vendored file; [checkBrand] re-hashes the directory offline.
+/// anything is written; `brand.lock.json` records the tag, the sha256 of the
+/// release's `SHA256SUMS` (so a re-sync of the same tag fails if the release
+/// changed under it) and the sha256 of every vendored file; [checkBrand]
+/// re-hashes the directory offline.
 library;
 
 import 'dart:convert';
@@ -99,8 +101,8 @@ final _keep = <RegExp>[
   RegExp(r'^favicon/(?!.*-snippet\.)[^/]+$'),
   RegExp(r'^fish/(on-amber/|animated/|animated/on-amber/)?[^/]+\.svg$'),
   RegExp(r'^fish/fish\.css$'),
-  RegExp(r'^sting/sting-(paper|ink|amber)(-still)?\.svg$'),
-  RegExp(r'^sting/sting-(paper|ink|amber)-still\.png$'),
+  RegExp(r'^sting/sting-(paper|ink|navy)(-still)?\.svg$'),
+  RegExp(r'^sting/sting-(paper|ink|navy)-still\.png$'),
   RegExp(r'^sting/sting-mark(-still)?\.svg$'),
 ];
 
@@ -158,11 +160,16 @@ String stingCssOf(String svg) {
 
 /// The parsed `brand.lock.json`.
 class BrandLock {
-  /// Creates a lock of [tag] with [files] (path -> sha256).
-  const new(this.tag, this.files);
+  /// Creates a lock of [tag] with [files] (path -> sha256) and the sha256 of
+  /// the release's `SHA256SUMS` [sums].
+  const new(this.tag, this.files, {this.sums});
 
   /// The release tag, e.g. `v1.0.0`.
   final String tag;
+
+  /// The sha256 of the release's `SHA256SUMS`, the checksum that pins the
+  /// release behind [tag]; null in a lock written before it was recorded.
+  final String? sums;
 
   /// Path under `web/brand/` -> sha256 hex.
   final Map<String, String> files;
@@ -176,6 +183,7 @@ class BrandLock {
     final json = encoder.convert({
       'repository': brandRepo,
       'tag': tag,
+      'sha256sums': ?sums,
       'files': sorted,
     });
     return '$json\n';
@@ -211,14 +219,23 @@ List<String> checkBrand(Directory brandDir, BrandLock lock) {
 
 /// Downloads, verifies and vendors release [tag]. [fetch] returns the bytes
 /// of one release asset by name. Nothing is written unless every asset
-/// matches `SHA256SUMS`.
+/// matches `SHA256SUMS`, and, when [pinnedSums] is given, `SHA256SUMS` itself
+/// hashes to it (the lock's pin of the same tag).
 Future<BrandLock> syncBrand({
   required String tag,
   required Future<List<int>> Function(String asset) fetch,
   required Directory brandDir,
   required File lockFile,
+  String? pinnedSums,
 }) async {
-  final sums = parseSums(utf8.decode(await fetch('SHA256SUMS')));
+  final sumsBytes = await fetch('SHA256SUMS');
+  final sumsHash = sha256Hex(sumsBytes);
+  if (pinnedSums != null && sumsHash != pinnedSums) {
+    throw BrandSyncException(
+      'SHA256SUMS of $tag changed: pinned $pinnedSums, got $sumsHash',
+    );
+  }
+  final sums = parseSums(utf8.decode(sumsBytes));
   final assets = <String, List<int>>{};
   for (final name in assetNames(tag)) {
     final expected = sums[name];
@@ -247,7 +264,7 @@ Future<BrandLock> syncBrand({
   }
   final lock = BrandLock(tag, {
     for (final e in files.entries) e.key: sha256Hex(e.value),
-  });
+  }, sums: sumsHash);
   lockFile.writeAsStringSync(lock.encode());
   return lock;
 }
@@ -276,5 +293,6 @@ BrandLock parseLock(String json) {
   return BrandLock(
     map['tag'] as String,
     (map['files'] as Map<String, dynamic>).cast<String, String>(),
+    sums: map['sha256sums'] as String?,
   );
 }

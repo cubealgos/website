@@ -150,12 +150,6 @@ EIP's curve parameters and steps, and compared both.
 - **The run is not a phone.** A software key stood in for the chip, and no contract or chain was involved. The answers
   above come from code that follows the EIP, not from a node.
 
-## Get the next explainer
-
-Every Cube Algos reel gets a post like this one: the mechanism worked through, with sources and limits. If you would like
-the next one by email, sign up below. You will first get an email with a confirmation link; you are only on the list
-after you click it, and every email has a link to unsubscribe.
-
 ## Sources
 
 - Ethereum Improvement Proposals, ["EIP-7951: Precompile for secp256r1 Curve Support"](https://eips.ethereum.org/EIPS/eip-7951):

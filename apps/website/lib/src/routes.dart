@@ -35,6 +35,9 @@ enum PageKey {
   /// The contact page.
   contact,
 
+  /// The auditor-package viewer with its two demo packages.
+  auditorPackage,
+
   /// The index of the posts. Built only when there is a post.
   blog,
 
@@ -61,6 +64,10 @@ const siteOrigin = 'https://cubealgos.de';
 const Map<PageKey, Map<Lang, String>> paths = {
   PageKey.home: {Lang.de: '/', Lang.en: '/en/'},
   PageKey.contact: {Lang.de: '/kontakt/', Lang.en: '/en/contact/'},
+  PageKey.auditorPackage: {
+    Lang.de: '/pruefungspaket/',
+    Lang.en: '/en/auditor-package/',
+  },
   PageKey.blog: {Lang.de: '/blog/', Lang.en: '/en/blog/'},
   PageKey.impressum: {Lang.de: '/impressum/', Lang.en: '/en/impressum/'},
   PageKey.datenschutz: {Lang.de: '/datenschutz/', Lang.en: '/en/datenschutz/'},
@@ -72,6 +79,7 @@ String routePath(PageKey key, Lang lang, [String? slug]) => switch (key) {
   PageKey.post => '${paths[PageKey.blog]![lang]!}${slug!}/',
   PageKey.home ||
   PageKey.contact ||
+  PageKey.auditorPackage ||
   PageKey.blog ||
   PageKey.impressum ||
   PageKey.datenschutz ||

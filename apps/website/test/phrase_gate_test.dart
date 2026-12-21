@@ -6,6 +6,12 @@
 // the build's tests if one comes back, in German or English, on any built page
 // (legal pages included), and on the home page and the blog rendered from the
 // fixtures.
+//
+// The internal name of Logbuch's file is retired from the copy too (owner,
+// 2026-12-21: "who the fuck knows what we call an auditor package"): pages say
+// what the thing is, a company's annual accounts in the browser, and call the
+// file "a Logbuch file" / „eine Logbuch-Datei". Paths, URLs and code names
+// (`auditor-package/`, `.auditpkg`) stay internal and are not text.
 @Timeout(Duration(minutes: 5))
 library;
 
@@ -32,7 +38,18 @@ const retiredPhrases = [
   'noch nicht öffentlich',
   'not public yet',
   'nehmen keine',
+  // Logbuch's internal file name, as words and as the file extension.
+  'Prüfungspaket',
+  'auditor package',
+  'auditpkg-Datei',
+  'auditpkg file',
 ];
+
+/// The vendored Logbuch viewer (`web/auditor-package/viewer/`) is upstream's
+/// copy and still speaks of „Prüfungspaket" and „Paket"; its words are fixed
+/// in its own repository and arrive with the next vendoring. Until then it is
+/// the one place this gate does not read.
+const _vendoredViewer = 'auditor-package/viewer/';
 
 /// The retired phrases found in [html]: in its text and in its attributes (the
 /// meta description, `alt`, `aria-label`).
@@ -93,6 +110,23 @@ void main() {
     ]);
     expect(
       retiredIn(
+        '<h1>Logbuch: look inside an auditor package.</h1> '
+        '<p>Viewer für Prüfungspakete</p> '
+        '<meta name="description" content="your own .auditpkg file">',
+      ),
+      ['Prüfungspaket', 'auditor package', 'auditpkg file'],
+    );
+    // A path or a file type is no copy.
+    expect(
+      retiredIn(
+        '<a href="/en/auditor-package/">Logbuch</a> '
+        '<input type="file" accept=".auditpkg,application/zip"> '
+        '<p>Oder ziehen Sie eine Logbuch-Datei auf die Seite.</p>',
+      ),
+      isEmpty,
+    );
+    expect(
+      retiredIn(
         '<p>Ihre Schlüssel bleiben bei Ihnen. Wir bauen die Software, die '
         'wir selbst benutzen wollen. Once it is published, its source code '
         'is linked here.</p>',
@@ -119,6 +153,9 @@ void main() {
     }
     final hits = <String>[];
     for (final f in files) {
+      if (p.relative(f.path, from: 'build/jaspr').startsWith(_vendoredViewer)) {
+        continue;
+      }
       for (final phrase in retiredIn(f.readAsStringSync())) {
         hits.add('${f.path}: "$phrase"');
       }
@@ -132,9 +169,6 @@ void main() {
     for (final lang in Lang.values) {
       final pages = {
         'home': await renderHtml(HomePage(lang: lang, content: content)),
-        'home unnamed': await renderHtml(
-          HomePage(lang: lang, content: content, productNamed: false),
-        ),
         'blog': await renderHtml(BlogIndexPage(lang: lang, content: content)),
       };
       for (final MapEntry(:key, :value) in pages.entries) {

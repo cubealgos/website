@@ -7,7 +7,7 @@ cannot back fails the build instead of rendering. This directory is page copy: a
 
 **Nothing renders without a file.** With no post in `posts/` there is no "Blog" item in the header, no
 `/blog/` or `/en/blog/` page (the path answers with the 404 page), no sitemap entry and no "Blog" row in
-the fact sheet on Home. The works are gone (brand decision 59): the catalogue lives at wearenotabank, and
+the fact sheet on Home. The works are gone (brand decision 59), and
 Home is the business card.
 
 ## A post: `posts/<slug>.<lang>.md`

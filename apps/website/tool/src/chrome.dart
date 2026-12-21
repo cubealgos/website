@@ -133,6 +133,10 @@ class ChromePage {
     Map<String, Object?> params = const {},
   ]) => _chrome.send(method, params, _session);
 
+  /// The CDP events of this page (enable a domain to receive its events).
+  Stream<Map<String, dynamic>> get events =>
+      _chrome._events.stream.where((e) => e['sessionId'] == _session);
+
   /// Sets the viewport to [width] x [height] CSS pixels.
   Future<void> setViewport(int width, int height) => send(
     'Emulation.setDeviceMetricsOverride',

@@ -24,7 +24,7 @@ Derselbe Build-Schritt, derselbe Tag, aber jemand hat den Tag verschoben, und es
 März 2025 mit der GitHub Action `tj-actions/changed-files` passiert: Laut GitHubs Sicherheitshinweis wurden mehrere
 Versions-Tags nachträglich auf einen Commit mit Schadcode umgesetzt. Was hätte einen Build davor geschützt? Dieser
 Beitrag zeigt, warum ein Tag nur ein Name ist, wie Git aus dem Inhalt einen Fingerabdruck errechnet und was ein Pin auf
-diesen Fingerabdruck leistet. Die Action `org-a/build` im Reel ist erfunden, das Verschieben ihres Tags eine
+diesen Fingerabdruck leistet. Die Action `org-a/build` in den Beispielen ist erfunden, das Verschieben ihres Tags eine
 Nachstellung, kein echter Vorfall.
 
 <!-- reel -->
@@ -153,12 +153,6 @@ git rev-parse 'v1^{commit}'
 - **Die Sicherheit hängt an SHA-1.** „Neuer Code, neuer Fingerabdruck“ gilt, solange niemand zwei Inhalte mit
   demselben SHA-1-Wert erzeugen kann. GitHub nennt diese Bedingung selbst.
 - **36 von 40 ist eine Einzelzählung** für diese Datei und diese Änderung, kein fester Wert.
-
-## Das nächste Erklärstück
-
-Jedes Reel von Cube Algos bekommt einen Beitrag wie diesen: den Mechanismus nachgerechnet, mit Quellen und Grenzen.
-Wenn Sie den nächsten per E-Mail bekommen möchten, tragen Sie sich unten ein. Sie erhalten zuerst eine E-Mail mit einem
-Bestätigungslink; erst nach dem Klick stehen Sie auf der Liste, und jede Mail enthält einen Link zum Abmelden.
 
 ## Quellen
 

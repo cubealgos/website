@@ -24,7 +24,7 @@ Same build step, same tag, but someone had moved the tag, and different code ran
 Action `tj-actions/changed-files` in March 2025: according to GitHub's advisory, several of its version tags were
 changed after the fact to point at a malicious commit. What would have stopped it? This post works through why a
 tag is only a name, how Git turns content into a fingerprint, and what pinning to that fingerprint does. The action
-`org-a/build` in the reel is made up, and its moved tag was staged, not a real incident.
+`org-a/build` in the examples is made up, and its moved tag was staged, not a real incident.
 
 <!-- reel -->
 
@@ -150,12 +150,6 @@ git rev-parse 'v1^{commit}'
 - **It rests on SHA-1.** "New code, new fingerprint" holds as long as nobody can make two contents with the same SHA-1
   value. GitHub states that condition itself.
 - **36 of 40 is a single count** for this file and this change, not a fixed figure.
-
-## Get the next explainer
-
-Every Cube Algos reel gets a post like this one: the mechanism worked through, with sources and limits. If you would like
-the next one by email, sign up below. You will first get an email with a confirmation link; you are only on the list
-after you click it, and every email has a link to unsubscribe.
 
 ## Sources
 

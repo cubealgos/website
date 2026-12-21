@@ -41,6 +41,9 @@ jobs:
       - name: Build the blog
         run: dart run tool/build.dart
         working-directory: apps/blog
+        env:
+          # The PNG share cards are drawn by the runner's own Chrome.
+          CHROME: /usr/bin/google-chrome
       - name: Lighthouse accessibility audit of the blog (axe-core rules)
         run: node tool/a11y/lighthouse_a11y.mjs ../blog/build/jaspr
         working-directory: apps/website

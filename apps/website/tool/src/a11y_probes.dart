@@ -153,45 +153,59 @@ const structureProbe = r'''
 })()
 ''';
 
-/// The tab stops of a page in document order (visible, focusable by Tab).
-const stopsProbe = '''
-(() => {
-  const sel = 'a[href], button, summary, input, select, textarea, [tabindex]:not([tabindex="-1"])';
-  return [...document.querySelectorAll(sel)].filter((e) => {
+/// The tab stops of a document in order, as JavaScript: visible elements
+/// focusable by Tab, with a same-origin frame (the auditor-package viewer)
+/// standing for the tab stops inside it, and the focused element followed
+/// into such a frame.
+const _stopsJs = '''
+  const sel = 'a[href], button, summary, input, select, textarea, iframe, [tabindex]:not([tabindex="-1"])';
+  const stopsOf = (doc) => [...doc.querySelectorAll(sel)].filter((e) => {
     const cs = getComputedStyle(e);
     const r = e.getBoundingClientRect();
     return !e.disabled && cs.display !== 'none' && cs.visibility !== 'hidden' && (r.width > 0 || r.height > 0);
-  }).length;
+  }).flatMap((e) => e.tagName === 'IFRAME' && e.contentDocument ? stopsOf(e.contentDocument) : [e]);
+  const activeOf = (doc) => {
+    const e = doc.activeElement;
+    return e && e.tagName === 'IFRAME' && e.contentDocument ? activeOf(e.contentDocument) : e;
+  };
+''';
+
+/// The tab stops of a page in document order (visible, focusable by Tab; the
+/// stops of a same-origin frame in its place).
+const stopsProbe =
+    '''
+(() => {
+$_stopsJs
+  return stopsOf(document).length;
 })()
 ''';
 
-/// The focused element's identity, order and focus indication.
-const focusProbe = r'''
+/// The focused element's identity, order and focus indication (inside a
+/// same-origin frame: the element focused in it, measured in its frame).
+const focusProbe =
+    '''
 (() => {
-  const sel = 'a[href], button, summary, input, select, textarea, [tabindex]:not([tabindex="-1"])';
-  const stops = [...document.querySelectorAll(sel)].filter((e) => {
-    const cs = getComputedStyle(e);
-    const r = e.getBoundingClientRect();
-    return !e.disabled && cs.display !== 'none' && cs.visibility !== 'hidden' && (r.width > 0 || r.height > 0);
-  });
-  const e = document.activeElement;
-  const cs = getComputedStyle(e);
+$_stopsJs
+  const stops = stopsOf(document);
+  const e = activeOf(document);
+  const win = e.ownerDocument.defaultView;
+  const cs = win.getComputedStyle(e);
   const r = e.getBoundingClientRect();
-  const vh = innerHeight, vw = innerWidth;
+  const vh = win.innerHeight, vw = win.innerWidth;
   const tag = e.tagName.toLowerCase();
   return {
     index: stops.indexOf(e),
-    label: `<${tag}${e.getAttribute('href') ? ` href="${e.getAttribute('href')}"` : ''}>${(e.textContent || '').trim().slice(0, 30)}`,
+    label: `<\${tag}\${e.getAttribute('href') ? ` href="\${e.getAttribute('href')}"` : ''}>\${(e.textContent || '').trim().slice(0, 30)}`,
     outlineStyle: cs.outlineStyle,
     outlineWidth: cs.outlineWidth,
     outlineColor: cs.outlineColor,
     boxShadow: cs.boxShadow,
-    parentFilter: e.parentElement ? getComputedStyle(e.parentElement).filter : 'none',
+    parentFilter: e.parentElement ? win.getComputedStyle(e.parentElement).filter : 'none',
     inView: r.bottom > 0 && r.top < vh && r.right > 0 && r.left < vw,
     obscured: (() => {
       const x = Math.min(Math.max(r.left + r.width / 2, 0), vw - 1);
       const y = Math.min(Math.max(r.top + r.height / 2, 0), vh - 1);
-      const top = document.elementFromPoint(x, y);
+      const top = e.ownerDocument.elementFromPoint(x, y);
       return !!top && top !== e && !e.contains(top) && !top.contains(e);
     })(),
   };

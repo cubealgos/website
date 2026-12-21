@@ -15,26 +15,25 @@ import 'package:website/src/routes.dart';
 import 'support/page_text.dart';
 
 /// What the shipped home page shows, in order (the named state): the statement
-/// (eyebrow, H1, paragraph, the button with its line, the text link) and the
-/// fact sheet (product with its object, focus, contact, then one foot
-/// line). The facts are
-/// typed here independently of `lib/src/legal_facts.dart`, so a drift in
-/// either fails.
+/// (eyebrow, H1, paragraph, the one button) and the fact sheet (the products,
+/// each with its object and status, focus, contact, then one foot line). The
+/// facts and the focus are typed here independently of the copy and of
+/// `lib/src/legal_facts.dart`, so a drift in either fails.
 List<String> expectedBlocks(Lang lang) {
   final c = homeCopy[lang]!;
   return [
     c.eyebrow,
     headlineText(c.h1),
     c.lede,
-    c.productButton,
-    c.productButtonNote,
     c.contactLink,
     c.sheetTitle,
     c.productLabel,
-    'wearenotabank',
-    c.productObject,
+    for (final e in c.products) ...[e.name, e.object, e.status],
     c.focusLabel,
-    'Dart · Flutter · EVM · Fintech',
+    if (lang == Lang.de)
+      'Klassisches Finanzwesen · Finanzen auf der Blockchain'
+    else
+      'Traditional finance · Finance on the blockchain',
     c.contactLabel,
     'hello@cubealgos.de',
     [
@@ -59,10 +58,6 @@ void main() {
       late String html;
       setUp(() => html = builtHtml(PageKey.home, lang));
 
-      test('the site ships the named state', () {
-        expect(namesProduct, isTrue);
-      });
-
       test('the page shows exactly the copy, in order', () {
         expect(mainBlocks(html), expectedBlocks(lang));
       });
@@ -80,7 +75,7 @@ void main() {
         expect(html, isNot(contains('<base')));
       });
 
-      test('the H1 underlines the Dart apps, nothing else', () {
+      test('the H1 underlines "software", nothing else', () {
         final h1 = RegExp(
           '<h1[^>]*>(.*?)</h1>',
           dotAll: true,
@@ -89,38 +84,54 @@ void main() {
           RegExp('<span class="mark nohy">(.*?)</span>')
               .allMatches(h1[1]!)
               .map((m) => m[1]),
-          [if (lang == Lang.de) 'Dart-Apps' else 'Dart apps'],
-        );
-        expect(
-          headlineText(homeCopy[lang]!.h1),
-          lang == Lang.de
-              ? 'Wir bauen Werkzeuge, die Dart-Apps mit EVM-Chains verbinden.'
-              : 'We build tools that connect Dart apps to EVM chains.',
+          [if (lang == Lang.de) 'Software' else 'software'],
         );
       });
 
-      test('one button, to the organisation; the contact link is text', () {
-        expect('class="btn"'.allMatches(html), hasLength(1));
+      test('the self-description: the label and both fields, each once', () {
+        // No product-level word: test/self_description_test.dart.
         final c = homeCopy[lang]!;
-        const open = '<span class="nohy">wearenotabank</span>';
+        final meta = pageMeta[PageKey.home]![lang]!;
+        final label = lang == Lang.de
+            ? RegExp('Fintech-Softwarestudio')
+            : RegExp('fintech software studio', caseSensitive: false);
+        expect(c.eyebrow, matches(label));
+        expect(meta.title, matches(label));
+        expect(meta.description, matches(label));
+        final fields = lang == Lang.de
+            ? [
+                RegExp('klassische', caseSensitive: false),
+                RegExp('auf der Blockchain'),
+              ]
+            : [
+                RegExp('traditional finance', caseSensitive: false),
+                RegExp('on the blockchain', caseSensitive: false),
+              ];
+        for (final text in [headlineText(c.h1), meta.description, c.focus]) {
+          for (final f in fields) {
+            expect(f.allMatches(text), hasLength(1), reason: '$f in $text');
+          }
+        }
+      });
+
+      test('one button, to the contact page; no product leads', () {
+        final c = homeCopy[lang]!;
+        expect('class="btn"'.allMatches(html), hasLength(1));
         expect(
           html,
           contains(
-            '<a class="btn" rel="noreferrer" href="$wearenotabankOrgUrl">$open',
+            '<span class="btn-wrap"><a class="btn" '
+            'href="${pathFor(PageKey.contact, lang)}">${c.contactLink}</a>'
+            '</span>',
           ),
         );
-        expect(
-          html,
-          contains(
-            '<a class="text-link" href="${pathFor(PageKey.contact, lang)}">'
-            '${c.contactLink}</a>',
-          ),
-        );
+        expect(html, isNot(contains('class="text-link"')));
+        expect(html, isNot(contains('class="btn-note"')));
       });
 
       test('the outbound arrow is decoration, hidden from assistive tech', () {
         final arrows = RegExp('<svg class="ext"[^>]*>').allMatches(html);
-        expect(arrows, hasLength(2), reason: 'the button and the Produkt row');
+        expect(arrows, hasLength(1), reason: 'Volyt');
         for (final m in arrows) {
           expect(m[0], contains('aria-hidden="true"'));
           expect(m[0], contains('focusable="false"'));
@@ -148,20 +159,47 @@ void main() {
         expect('<a '.allMatches(foot), hasLength(1));
       });
 
-      test('the product object is plain text under the name', () {
+      test('the products are equal entries in the same shape', () {
         final c = homeCopy[lang]!;
+        // All of the studio's products, alphabetical, none singled out; each
+        // the name as a link, then its object and its status on their own
+        // lines under it.
+        expect(c.products.map((e) => e.name), ['Logbuch', 'Volyt']);
+        final compact = html.replaceAll(RegExp(r'>\s+<'), '><');
+        String line(String cls, String text) => '<p class="$cls">$text</p>';
+        String name(ProductEntry e) => switch (e.key) {
+          ProductKey.logbuch =>
+            '<a href="${pathFor(PageKey.auditorPackage, lang)}">Logbuch</a>',
+          ProductKey.volyt =>
+            '<a rel="noreferrer" href="$volytUrl">Volyt<svg class="ext"',
+        };
+        for (final e in c.products) {
+          expect(e.object, isNotEmpty);
+          expect(e.status, isNotEmpty);
+          expect(
+            compact,
+            contains('<div class="b-sheet-product"><span>${name(e)}'),
+            reason: e.name,
+          );
+          expect(
+            compact,
+            contains(
+              '</span>${line('b-sheet-object', e.object)}'
+              '${line('b-sheet-status', e.status)}</div>',
+            ),
+            reason: e.name,
+          );
+        }
+        expect('class="b-sheet-product"'.allMatches(html), hasLength(2));
+        // wearenotabank and viem_dart are named nowhere (owner, 2026-12-21).
+        expect(compact, isNot(contains('notabank')));
+        expect(compact, isNot(contains('viem')));
+        // Volyt says only what its own pre-launch site says.
         expect(
-          html,
-          contains('<p class="b-sheet-object">${c.productObject}</p>'),
+          c.products[1].status,
+          lang == Lang.de ? 'Noch nicht erhältlich' : 'Not available yet',
         );
-        expect(
-          html,
-          contains('<p class="btn-note">${c.productButtonNote}</p>'),
-        );
-        expect(html, isNot(contains('<nohy>${c.productObject}')));
-        // github.com in the button line is text: the only links to GitHub are
-        // the button and the Produkt row.
-        expect('href="$wearenotabankOrgUrl"'.allMatches(html), hasLength(2));
+        expect('href="$volytUrl"'.allMatches(html), hasLength(1));
       });
 
       test('there is no blog row: the posts are on the blog', () {
@@ -179,39 +217,13 @@ void main() {
         expect(html, isNot(contains('class="reveal')));
       });
 
-      test('the paragraph names the object, directly under the H1', () {
+      test('the paragraph: points to the products, directly under the H1', () {
         final c = homeCopy[lang]!;
-        // D3: the first sentence puts the name next to what is made; D10: the
-        // name is never the actor; E-C-6: viem_dart is an independent port.
         expect(
           c.lede,
-          startsWith(
-            lang == Lang.de
-                ? 'Unter dem Namen wearenotabank entstehen SDKs, Bibliotheken '
-                      'und Smart Contracts, darunter viem_dart, eine '
-                      'unabhängige Portierung von viem in reines Dart.'
-                : 'Under the name wearenotabank we make SDKs, libraries and '
-                      'smart contracts, among them viem_dart, an independent '
-                      'port of viem to pure Dart.',
-          ),
-        );
-        // The names in it are never hyphenated by the browser.
-        expect(
-          html,
-          contains(
-            lang == Lang.de
-                ? 'Unter dem Namen <span class="nohy">wearenotabank</span> '
-                      'entstehen'
-                : 'Under the name <span class="nohy">wearenotabank</span> we '
-                      'make',
-          ),
-        );
-        expect(
-          html,
-          contains(
-            '<span class="nohy">viem_dart</span>, '
-            '${lang == Lang.de ? 'eine unabhängige' : 'an independent'}',
-          ),
+          lang == Lang.de
+              ? 'Unsere Produkte sind Beispiele für beides.'
+              : 'Our products are examples of both.',
         );
         // E-C-3: nothing sits between the H1 and the paragraph, on any width.
         final between = RegExp(
@@ -221,47 +233,20 @@ void main() {
         expect(between.trim(), isEmpty);
         // One paragraph, never a shortened phone variant.
         expect('class="bc-lede'.allMatches(html), hasLength(1));
-      });
-
-      test('the paragraph has no clause beyond the object', () {
-        final text = mainBlocks(html).join('\n');
+        // The founder sentence is gone (owner, PR #103): Home names no
+        // founder.
         expect(
-          text,
+          mainBlocks(html).join('\n'),
           isNot(
             matches(
-              RegExp('eigenen Betrieb|Software für unseren|run the company'),
+              RegExp(
+                'Kevin Scheeren|Gegründet|founded|Geschäftsführer|'
+                'managing director|eigenen Betrieb|Software für unseren|'
+                'run the company',
+              ),
             ),
           ),
         );
-        // The founder sentence is gone (owner, PR #103): Home names no
-        // founder, in either state.
-        for (final named in [true, false]) {
-          final lede = homeLede(lang, named: named);
-          // The paragraph ends on the object; the named state adds the one
-          // sentence on what viem_dart is built for.
-          expect(
-            lede,
-            endsWith(
-              !named
-                  ? 'Dart.'
-                  : lang == Lang.de
-                  ? 'Dart. viem_dart ist für Server, Flutter und Jaspr gebaut.'
-                  : 'Dart. viem_dart is built for servers, Flutter and Jaspr.',
-            ),
-          );
-          expect(
-            lede,
-            isNot(
-              matches(
-                RegExp(
-                  'Scheeren|Gegründet|founded|Geschäftsführer|'
-                  'managing director',
-                ),
-              ),
-            ),
-          );
-        }
-        expect(text, isNot(contains('Kevin Scheeren')));
       });
 
       test('the only mail address is hello@cubealgos.de (sheet, footer)', () {
@@ -271,27 +256,23 @@ void main() {
         expect(html, isNot(contains('<form')));
       });
 
-      test(
-        'the structured data is the Organization block with its brand alone',
-        () {
-          final blocks = [
-            for (final m in RegExp(
-              r'<script type="application/ld\+json">(.*?)</script>',
-              dotAll: true,
-            ).allMatches(html))
-              jsonDecode(m[1]!) as Map<String, dynamic>,
-          ];
-          expect(blocks.map((b) => b['@type']), ['Organization']);
-          expect(blocks.single['brand'], {
-            '@type': 'Brand',
-            'name': 'wearenotabank',
-            'url': wearenotabankOrgUrl,
-            'description': 'Developer tools for EVM chains',
-          });
-          expect(blocks.single['sameAs'], [linkedinCompanyUrl]);
-          expect(html, isNot(contains('FAQPage')));
-        },
-      );
+      test('the structured data is the Organization block, with no brand', () {
+        final blocks = [
+          for (final m in RegExp(
+            r'<script type="application/ld\+json">(.*?)</script>',
+            dotAll: true,
+          ).allMatches(html))
+            jsonDecode(m[1]!) as Map<String, dynamic>,
+        ];
+        expect(blocks.map((b) => b['@type']), ['Organization']);
+        expect(blocks.single, isNot(contains('brand')));
+        expect(blocks.single['sameAs'], [linkedinCompanyUrl]);
+        expect(
+          blocks.single['description'],
+          pageMeta[PageKey.home]![Lang.en]!.description,
+        );
+        expect(html, isNot(contains('FAQPage')));
+      });
 
       test('no client work: no lanes, rail, FAQ, project button or call', () {
         for (final gone in [
@@ -349,7 +330,7 @@ void main() {
           ).allMatches(html))
             m[1]!,
         };
-        expect(hrefs, {wearenotabankOrgUrl, linkedinCompanyUrl});
+        expect(hrefs, {volytUrl, linkedinCompanyUrl});
         expect(html, contains('rel="noreferrer"'));
       });
     });

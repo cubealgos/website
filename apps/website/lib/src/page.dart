@@ -2,14 +2,15 @@
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/server.dart';
+import 'package:website/src/auditor_package.dart';
 import 'package:website/src/chrome.dart';
 import 'package:website/src/content/site_content.dart';
 import 'package:website/src/copy/home_copy.dart';
 import 'package:website/src/icons.dart';
 import 'package:website/src/legal_content.dart';
 import 'package:website/src/legal_view.dart';
-import 'package:website/src/outbound.dart';
 import 'package:website/src/page_meta.dart';
+import 'package:website/src/pages/auditor_page.dart';
 import 'package:website/src/pages/blog_pages.dart';
 import 'package:website/src/pages/contact_page.dart';
 import 'package:website/src/pages/home_page.dart';
@@ -30,14 +31,8 @@ const Set<PageKey> flushPages = {PageKey.contact, PageKey.blog, PageKey.post};
 /// links derived from the route table, the skip link, header and footer, and
 /// the body of the page.
 class PageShell extends StatelessComponent {
-  /// Creates the shell of [route] over [content]. [productNamed] is whether
-  /// the site names wearenotabank (its [namesProduct]).
-  const new({
-    required this.route,
-    required this.content,
-    this.productNamed = namesProduct,
-    super.key,
-  });
+  /// Creates the shell of [route] over [content].
+  const new({required this.route, required this.content, super.key});
 
   /// Which page this is.
   final Route route;
@@ -45,14 +40,11 @@ class PageShell extends StatelessComponent {
   /// The posts of the site.
   final SiteContent content;
 
-  /// Whether the pages that can name wearenotabank do.
-  final bool productNamed;
-
   @override
   Component build(BuildContext context) {
     final key = route.key;
     final lang = route.lang;
-    final meta = metaFor(route, content, named: productNamed);
+    final meta = metaFor(route, content);
     final canonical = route.url;
     final alternates = route.alternates(content);
     final xDefault =
@@ -96,6 +88,12 @@ class PageShell extends StatelessComponent {
           if (key == PageKey.home) const script(src: '/sting.js'),
           // Sections rise in as they scroll into view; content pages only.
           if (revealPages.contains(key)) const script(src: '/reveal.js'),
+          // The demo packages load with the page (no request when one is
+          // opened); the page's script hands them to the framed viewer.
+          if (key == PageKey.auditorPackage) ...[
+            const script(src: demosScript, defer: true),
+            const script(src: pageScript, defer: true),
+          ],
           // The 404 pages are not indexed and are no equivalents of each other:
           // noindex, and neither a canonical nor hreflang alternates.
           if (key == PageKey.notFound)
@@ -136,15 +134,9 @@ class PageShell extends StatelessComponent {
             LegalPage(heading: meta.h1, doc: doc)
           else
             switch (key) {
-              PageKey.home => HomePage(
-                lang: lang,
-                content: content,
-                productNamed: productNamed,
-              ),
-              PageKey.contact => ContactPage(
-                lang: lang,
-                productNamed: productNamed,
-              ),
+              PageKey.home => HomePage(lang: lang, content: content),
+              PageKey.contact => ContactPage(lang: lang),
+              PageKey.auditorPackage => AuditorPage(lang: lang),
               PageKey.blog => BlogIndexPage(lang: lang, content: content),
               PageKey.post => PostPage(
                 post: content.postBySlug(lang, route.slug!)!,
@@ -172,7 +164,7 @@ class PageShell extends StatelessComponent {
     // What the share image shows: the eyebrow, then the H1.
     final alt =
         '${homeCopy[lang]!.eyebrow}. '
-        '${fixedMeta(PageKey.home, lang, named: productNamed).h1}';
+        '${fixedMeta(PageKey.home, lang).h1}';
     Component tag(String key, String value, {bool property = true}) =>
         Component.element(
           tag: 'meta',

@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
+Disallow: /auditor-package/viewer/
 Sitemap: https://cubealgos.de/sitemap.xml
