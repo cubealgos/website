@@ -25,6 +25,13 @@ void main() {
     expect(org['email'], 'hello@cubealgos.de');
     expect(org['logo'], 'https://cubealgos.de/brand/logo/mark.svg');
     expect(org['sameAs'], ['https://www.linkedin.com/company/cubealgos/']);
+    // The studio describes itself first, with both fields and no product.
+    expect(
+      org['description'],
+      'Cube Algos is a fintech software studio. We build software that makes '
+      'accounting traceable and software that connects applications to '
+      'blockchains.',
+    );
     // wearenotabank is a product of the studio, not the same entity: a brand,
     // with its object (regulatory edit E-C-4), and never in sameAs.
     expect(org['brand'], {

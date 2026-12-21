@@ -8,6 +8,7 @@ library;
 import 'package:website/src/content/site_content.dart';
 import 'package:website/src/legal_facts.dart';
 import 'package:website/src/outbound.dart';
+import 'package:website/src/page_meta.dart';
 import 'package:website/src/routes.dart';
 
 /// Width of a share image in pixels.
@@ -36,7 +37,9 @@ const logoUrl = '$siteOrigin/brand/logo/mark.svg';
 /// wearenotabank `DEC-082` D3: the name never stands without its object).
 const brandDescription = 'Developer tools for EVM chains';
 
-/// The `Organization` JSON-LD of the home pages. [productNamed] is whether the
+/// The `Organization` JSON-LD of the home pages. Its `description` is the
+/// English meta description of Home: the fintech software studio and its two
+/// fields (structured data is in English only). [productNamed] is whether the
 /// site names wearenotabank: then the organisation has it as its `brand` (a
 /// product, so not `sameAs`), with its object.
 Map<String, Object> organizationJsonLd({bool productNamed = namesProduct}) => {
@@ -44,6 +47,7 @@ Map<String, Object> organizationJsonLd({bool productNamed = namesProduct}) => {
   '@type': 'Organization',
   'name': companyName,
   'alternateName': 'Cube Algos',
+  'description': pageMeta[PageKey.home]![Lang.en]!.description,
   'url': '$siteOrigin/',
   'logo': logoUrl,
   'email': email,

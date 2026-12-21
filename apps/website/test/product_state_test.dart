@@ -48,7 +48,7 @@ void main() {
       late String html;
       setUp(() async => html = await _shell(PageKey.home, lang, named: true));
 
-      test('the H1, the button and the Produkt row name the product', () {
+      test('only the Produkte row names the product, beside Logbuch', () {
         final c = homeCopy[lang]!;
         expect(
           html,
@@ -60,25 +60,27 @@ void main() {
         expect(html, contains('<span class="nohy">wearenotabank</span>'));
         expect(html, contains('<span class="nohy">viem_dart</span>'));
         expect(_text(html), contains(c.lede));
+        expect(c.lede, isNot(matches(_brand)));
         expect(html, contains('href="$wearenotabankOrgUrl"'));
         expect('class="btn"'.allMatches(html), hasLength(1));
         expect('<dt>'.allMatches(html), hasLength(4));
         expect(html, contains('<dt>${c.productLabel}</dt>'));
+        expect(homeProducts(lang).map((e) => e.name), [
+          'Logbuch',
+          'wearenotabank',
+        ]);
       });
 
-      test('the head carries the name with its object', () {
+      test('the head names no product', () {
         final meta = pageMeta[PageKey.home]![lang]!;
-        expect(meta.description, contains('wearenotabank'));
-        expect(
-          meta.description,
-          matches(RegExp('Smart Contracts|smart contracts')),
-        );
+        expect(meta.description, isNot(matches(_brand)));
+        expect(meta, fixedMeta(PageKey.home, lang, named: false));
         expect(html, contains('content="${meta.description}"'));
       });
     });
 
     group('unnamed, ${lang.code}', () {
-      test('Home: fallback H1, button to Contact, no Produkt row', () async {
+      test('Home: same statement, Logbuch alone in the Produkte row', () async {
         final c = homeCopy[lang]!;
         final home = await renderHtml(
           HomePage(lang: lang, content: fixtureContent(), productNamed: false),
@@ -86,8 +88,8 @@ void main() {
         expect(
           home,
           contains(
-            '${c.h1Unnamed.pre}<span class="mark nohy">${c.h1Unnamed.mark}</span>'
-            '${c.h1Unnamed.post}',
+            '${c.h1.pre}<span class="mark nohy">${c.h1.mark}</span>'
+            '${c.h1.post}',
           ),
         );
         expect(
@@ -100,16 +102,19 @@ void main() {
         );
         expect('class="btn"'.allMatches(home), hasLength(1));
         expect(home, isNot(contains('class="text-link"')));
-        expect(home, isNot(contains('<dt>${c.productLabel}</dt>')));
-        expect('<dt>'.allMatches(home), hasLength(3));
-        expect(home, isNot(contains(c.productButtonNote)));
-        expect(home, isNot(contains(c.productObject)));
+        expect(home, contains('<dt>${c.productLabel}</dt>'));
+        expect('<dt>'.allMatches(home), hasLength(4));
+        expect(homeProducts(lang, named: false).map((e) => e.name), [
+          'Logbuch',
+        ]);
+        expect(
+          home,
+          contains('href="${pathFor(PageKey.auditorPackage, lang)}"'),
+        );
         expect(home, isNot(contains('class="ext"')));
         expect(home, isNot(matches(_brand)));
         expect(home, isNot(contains(wearenotabankOrgUrl)));
-        // The paragraph names neither the product nor its library.
-        expect(_text(home), contains(c.ledeUnnamed));
-        expect(_text(home), isNot(contains(c.lede)));
+        expect(_text(home), contains(c.lede));
         expect(home, isNot(contains('viem_dart')));
       });
 
@@ -127,17 +132,19 @@ void main() {
 
       test('the head says what the studio builds, with no name', () {
         final meta = fixedMeta(PageKey.home, lang, named: false);
-        expect(meta.h1, headlineText(homeCopy[lang]!.h1Unnamed));
+        expect(meta.h1, headlineText(homeCopy[lang]!.h1));
         expect(meta.description, isNot(matches(_brand)));
-        expect(
-          meta.description,
-          matches(RegExp('Smart Contracts|smart contracts')),
-        );
+        expect(meta.description, matches(RegExp('Software|software')));
         final contact = fixedMeta(PageKey.contact, lang, named: false);
         expect(contact.description, isNot(matches(_brand)));
         expect(contact.h1, contactCopy[lang]!.h1);
         // The pages that never name it are the same in both states.
-        for (final key in [PageKey.blog, PageKey.impressum, PageKey.notFound]) {
+        for (final key in [
+          PageKey.home,
+          PageKey.blog,
+          PageKey.impressum,
+          PageKey.notFound,
+        ]) {
           expect(
             fixedMeta(key, lang, named: false),
             fixedMeta(key, lang),

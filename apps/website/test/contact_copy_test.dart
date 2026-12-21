@@ -101,12 +101,30 @@ void main() {
         );
       });
 
-      test('the topics name wearenotabank and the SEO line carries it', () {
+      test('only the integrations topic names wearenotabank', () {
         final text = mainBlocks(html).join('\n');
         expect(text, contains('wearenotabank'));
+        // No product leads the page: the head and the other topics name none
+        // (owner's ruling of 2026-12-21).
         expect(
           pageMeta[PageKey.contact]![lang]!.description,
-          contains('wearenotabank'),
+          isNot(contains('wearenotabank')),
+        );
+        expect(
+          [
+            for (final t in contactCopy[lang]!.topics)
+              if (t.text.contains('wearenotabank')) t.lead,
+          ],
+          [if (lang == Lang.de) 'Integrationen.' else 'Integrations.'],
+        );
+        // Collaboration names both fields, in the same form.
+        expect(
+          contactCopy[lang]!.topics.first.text,
+          contains(
+            lang == Lang.de
+                ? 'in der Buchhaltung oder auf Blockchains'
+                : 'in accounting or on blockchains',
+          ),
         );
         // Integrations point to the repositories of the product, in public.
         expect(

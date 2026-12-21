@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// The contact page copy, EN and DE side by side (the reframe copy section
-/// 4.2, brand decisions 56, 58 and 59; all rights reserved). Collaboration,
-/// integrations, grants and press around wearenotabank; no investor line
+/// 4.2, brand decisions 56, 58 and 59; all rights reserved). Collaboration
+/// in either field, integrations, grants and press; no investor line
 /// (regulatory check of 2026-10-14, C-2), no client work, offered or denied.
 ///
-/// The topics name wearenotabank (`topics`); `topicsUnnamed` is the same list
-/// for the state in which the site does not ([namesProduct]), in the wording
-/// of copy v3.
+/// Only the integrations topic names wearenotabank (`topics`): it is about
+/// its projects. `topicsUnnamed` is the same list for the state in which the
+/// site does not name it ([namesProduct]), in the wording of copy v3.
 library;
 
 import 'package:website/src/outbound.dart';
@@ -49,8 +49,8 @@ const Map<Lang, ContactCopy> contactCopy = {
       (
         lead: 'Collaboration.',
         text:
-            'You are building something related, in Dart or on EVM chains, '
-            'and want to work with us on something public.',
+            'You are building something related, in accounting or on '
+            'blockchains, and want to work with us on something public.',
       ),
       (
         lead: 'Integrations.',
@@ -63,16 +63,16 @@ const Map<Lang, ContactCopy> contactCopy = {
         lead: 'Grants.',
         text:
             'Public grant programmes and grants from foundations or '
-            'protocols that fit wearenotabank.',
+            'protocols that fit our work.',
       ),
-      (lead: 'Press.', text: 'Questions about Cube Algos and wearenotabank.'),
+      (lead: 'Press.', text: 'Questions about Cube Algos and our work.'),
     ],
     topicsUnnamed: [
       (
         lead: 'Collaboration.',
         text:
-            'You are building something related, in Dart or on EVM chains, '
-            'and want to work with us on something public.',
+            'You are building something related, in accounting or on '
+            'blockchains, and want to work with us on something public.',
       ),
       (
         lead: 'Integrations.',
@@ -109,8 +109,9 @@ const Map<Lang, ContactCopy> contactCopy = {
       (
         lead: 'Zusammenarbeit.',
         text:
-            'Sie bauen an etwas Verwandtem, mit Dart oder auf EVM-Chains, und '
-            'möchten mit uns an einer öffentlichen Arbeit ansetzen.',
+            'Sie bauen an etwas Verwandtem, in der Buchhaltung oder auf '
+            'Blockchains, und möchten mit uns an einer öffentlichen Arbeit '
+            'ansetzen.',
       ),
       (
         lead: 'Integrationen.',
@@ -124,16 +125,17 @@ const Map<Lang, ContactCopy> contactCopy = {
         lead: 'Förderprogramme.',
         text:
             'Öffentliche Förderprogramme und Grants von Stiftungen oder '
-            'Protokollen, die zu wearenotabank passen.',
+            'Protokollen, die zu unseren Arbeiten passen.',
       ),
-      (lead: 'Presse.', text: 'Fragen zu Cube Algos und wearenotabank.'),
+      (lead: 'Presse.', text: 'Fragen zu Cube Algos und unseren Arbeiten.'),
     ],
     topicsUnnamed: [
       (
         lead: 'Zusammenarbeit.',
         text:
-            'Sie bauen an etwas Verwandtem, mit Dart oder auf EVM-Chains, und '
-            'möchten mit uns an einer öffentlichen Arbeit ansetzen.',
+            'Sie bauen an etwas Verwandtem, in der Buchhaltung oder auf '
+            'Blockchains, und möchten mit uns an einer öffentlichen Arbeit '
+            'ansetzen.',
       ),
       (
         lead: 'Integrationen.',

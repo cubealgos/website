@@ -626,6 +626,11 @@ nav a[aria-current="page"],
   font-weight: var(--font-weight-display);
 }
 
+/* The products are equal entries in one row, each its name and its object. */
+.b-sheet .stack .b-sheet-product + .b-sheet-product {
+  margin-top: var(--spacing-2);
+}
+
 .b-sheet .stack .b-sheet-object {
   margin: 0;
   text-wrap: balance;
@@ -643,31 +648,13 @@ nav a[aria-current="page"],
   font-size: var(--font-scale-small-size);
 }
 
-/* The button and its plain-text line, one unit; the contact link sits beside
-   it (or below, where the row wraps) from the button's top edge. */
-/* The eyebrow is a long sentence in a label: about 38 characters a line, so a
-   line never opens on a lone "und" and never ends on "EVM-" at any width. */
+/* The eyebrow is a label: at most about 38 characters a line. */
 .b-text .eyebrow {
   max-width: 26em;
 }
 
 .b-text .actions {
   align-items: flex-start;
-}
-
-.btn-stack {
-  display: grid;
-  justify-items: start;
-  gap: var(--spacing-2);
-  min-width: 0;
-}
-
-.btn-note {
-  margin: 0;
-  font-size: var(--font-scale-small-size);
-  line-height: var(--font-scale-small-line-height);
-  text-wrap: balance;
-  color: var(--color-muted);
 }
 
 @media (min-width: 48rem) {

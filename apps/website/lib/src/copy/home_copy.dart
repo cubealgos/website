@@ -1,18 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// The home page copy, EN and DE side by side: the business card, layout B
-/// "Steckbrief" (brand decisions 56, 58 and 59; copy direction C of the
-/// reframe of 2026-10-29 with the regulatory edits E-C-2 and E-C-3, and the
-/// H1 and paragraph of copy direction 2 "Dart trifft EVM" of 2026-10-30; all
-/// rights reserved). Components render it, tests compare the built pages
-/// against it. The copy says what the studio is and makes, offers no client
-/// work, names no price and describes no software beyond wearenotabank.
+/// "Steckbrief" (brand decisions 56, 58 and 59; all rights reserved).
+/// Components render it, tests compare the built pages against it.
 ///
-/// The page exists in two states ([namesProduct]): named, with the H1 "We
-/// build tools that connect Dart apps to EVM chains.", a paragraph that names
-/// wearenotabank and viem_dart, and the button to its GitHub organisation;
-/// and unnamed, with `h1Unnamed` (copy section 3.5), `ledeUnnamed` and the
-/// button to the contact page. Everything that differs is a field here.
+/// The self-description follows the owner's ruling of 2026-12-21: Cube Algos
+/// is a fintech software studio, and its two fields, accounting and
+/// blockchains, are named in parallel form, at the same level and by what the
+/// software does. No product and no stack name is in the eyebrow, the H1 or
+/// the paragraph; the products are equal examples in the fact sheet. The copy
+/// offers no client work, names no price and claims nothing a product does
+/// not back today (no tax, no audit).
+///
+/// The page exists in two states ([namesProduct]). They differ only in the
+/// Produkte row: named, it lists Logbuch and wearenotabank; unnamed, Logbuch
+/// alone. Everything that differs is a field here.
 library;
 
 import 'package:website/src/outbound.dart';
@@ -25,133 +27,129 @@ typedef Headline = ({String pre, String mark, String post});
 /// The headline as one string.
 String headlineText(Headline h) => '${h.pre}${h.mark}${h.post}';
 
+/// A product in the fact sheet: which one (the page knows its link), its
+/// name, and what it is, on its own line under the name.
+typedef ProductEntry = ({ProductKey key, String name, String object});
+
+/// The products the fact sheet can list.
+enum ProductKey {
+  /// The auditor-package viewer, a page of this site.
+  logbuch,
+
+  /// The GitHub organisation of the developer tools (wearenotabank
+  /// `DEC-082`: the name always in lower case, D2, and never without its
+  /// object, D3).
+  wearenotabank,
+}
+
 /// All copy of the home page in one language.
 typedef HomeCopy = ({
+  /// The label: "Fintech-Softwarestudio", with the place.
   String eyebrow,
 
-  /// The H1 of the named state ([namesProduct]); the mark is the whole
-  /// phrase for the reader's side, the Dart apps.
+  /// The H1: our own software for both fields; the mark is on "our own", the
+  /// one word that belongs to neither field.
   Headline h1,
 
-  /// The H1 of the unnamed state (copy section 3.5).
-  Headline h1Unnamed,
-
-  /// The paragraph under the H1 in the named state, directly, at every
-  /// width: it names wearenotabank next to its object (SDKs, libraries,
-  /// smart contracts), so that the name never meets a reader alone
-  /// (wearenotabank `DEC-082` D3, regulatory edit E-C-3), never makes the
-  /// name the actor (D10), and calls viem_dart an independent port, never an
-  /// official viem release (regulatory edit E-C-6).
+  /// The paragraph under the H1, directly, at every width: one sentence per
+  /// field, in the same form, each saying what the software does there.
   String lede,
 
-  /// The paragraph of the unnamed state: the object line of regulatory edit
-  /// E-C-2, without the product's name.
-  String ledeUnnamed,
-
-  /// The product's name as the Produkt row shows it: always the whole word,
-  /// in lower case (wearenotabank `DEC-082` D2).
-  String product,
-
-  /// The primary button of the named state; it leads to the organisation.
-  String productButton,
-
-  /// The plain-text line directly under that button: what the organisation
-  /// holds, and where. Not a link.
-  String productButtonNote,
-
-  /// The text link to the contact page in the named state, and the label of
-  /// the primary button in the unnamed state.
+  /// The label of the primary button, to the contact page.
   String contactLink,
 
   /// The title of the fact sheet.
   String sheetTitle,
   String productLabel,
 
-  /// What the product is, on its own line under the product's name in the
-  /// sheet: unlinked and outside the never-hyphenated span.
-  String productObject,
+  /// The products of the named state ([namesProduct]), in alphabetical order:
+  /// equal examples, none set above the other.
+  List<ProductEntry> products,
+
+  /// The products of the unnamed state: without wearenotabank.
+  List<ProductEntry> productsUnnamed,
   String focusLabel,
 
-  /// The studio's focus, one string in both languages.
+  /// The studio's two fields, in the same order as in the H1.
   String focus,
   String blogLabel,
   String contactLabel,
 });
 
+const ProductEntry _logbuchEn = (
+  key: ProductKey.logbuch,
+  name: 'Logbuch',
+  object: 'Viewer for auditor packages, as a demo in the browser',
+);
+const ProductEntry _logbuchDe = (
+  key: ProductKey.logbuch,
+  name: 'Logbuch',
+  object: 'Viewer für Prüfungspakete, als Demo im Browser',
+);
+
 /// The home copy per language.
 const Map<Lang, HomeCopy> homeCopy = {
   Lang.en: (
-    eyebrow:
-        'Software studio in Heinsberg, Germany: our own fintech and EVM '
-        'software, built with Dart and Flutter',
+    eyebrow: 'Fintech software studio in Heinsberg, Germany',
     h1: (
-      pre: 'We build tools that connect ',
-      mark: 'Dart apps',
-      post: ' to EVM chains.',
-    ),
-    h1Unnamed: (
       pre: 'We build ',
       mark: 'our own',
-      post: ' software for EVM chains.',
+      post: ' software for accounting and blockchains.',
     ),
     lede:
-        'Under the name wearenotabank we make SDKs, libraries and smart '
-        'contracts, among them viem_dart, an independent port of viem to pure '
-        'Dart. viem_dart is built for servers, Flutter and Jaspr.',
-    ledeUnnamed:
-        'We make developer tools: smart contracts, SDKs and libraries for EVM '
-        'chains, with a focus on Dart.',
-    product: 'wearenotabank',
-    productButton: 'wearenotabank on GitHub',
-    productButtonNote: 'Developer tools for EVM chains · github.com',
+        'For accounting, we build software that makes a set of annual '
+        'accounts traceable. For blockchains, we build software that '
+        'connects applications to smart contracts.',
     contactLink: 'Write to us',
     sheetTitle: 'At a glance',
-    productLabel: 'Product',
-    productObject: 'Developer tools for EVM chains',
+    productLabel: 'Products',
+    products: [
+      _logbuchEn,
+      (
+        key: ProductKey.wearenotabank,
+        name: 'wearenotabank',
+        object: 'Developer tools for EVM chains, among them viem_dart',
+      ),
+    ],
+    productsUnnamed: [_logbuchEn],
     focusLabel: 'Focus',
-    focus: 'Dart · Flutter · EVM · Fintech',
+    focus: 'Accounting · Blockchains',
     blogLabel: 'Blog',
     contactLabel: 'Contact',
   ),
   Lang.de: (
-    eyebrow:
-        'Softwarestudio aus Heinsberg: eigene Fintech- und EVM-Software, '
-        'gebaut mit Dart und Flutter',
+    eyebrow: 'Fintech-Softwarestudio aus Heinsberg',
     h1: (
-      pre: 'Wir bauen Werkzeuge, die ',
-      mark: 'Dart-Apps',
-      post: ' mit EVM-Chains verbinden.',
-    ),
-    h1Unnamed: (
       pre: 'Wir bauen ',
       mark: 'eigene',
-      post: ' Software für EVM-Chains.',
+      post: ' Software für Buchhaltung und Blockchains.',
     ),
     lede:
-        'Unter dem Namen wearenotabank entstehen SDKs, Bibliotheken und Smart '
-        'Contracts, darunter viem_dart, eine unabhängige Portierung von viem '
-        'in reines Dart. viem_dart ist für Server, Flutter und Jaspr gebaut.',
-    ledeUnnamed:
-        'Wir bauen Werkzeuge für die Softwareentwicklung: Smart Contracts, '
-        'SDKs und Bibliotheken für EVM-Chains, mit Schwerpunkt auf Dart.',
-    product: 'wearenotabank',
-    productButton: 'wearenotabank auf GitHub',
-    productButtonNote: 'Entwicklerwerkzeuge für EVM-Chains · github.com',
+        'Für die Buchhaltung bauen wir Software, die einen Jahresabschluss '
+        'nachvollziehbar macht. Für Blockchains bauen wir Software, die '
+        'Anwendungen mit Smart Contracts verbindet.',
     contactLink: 'Schreiben Sie uns',
     sheetTitle: 'Steckbrief',
-    productLabel: 'Produkt',
-    productObject: 'Entwicklerwerkzeuge für EVM-Chains',
+    productLabel: 'Produkte',
+    products: [
+      _logbuchDe,
+      (
+        key: ProductKey.wearenotabank,
+        name: 'wearenotabank',
+        object: 'Entwicklerwerkzeuge für EVM-Chains, darunter viem_dart',
+      ),
+    ],
+    productsUnnamed: [_logbuchDe],
     focusLabel: 'Schwerpunkt',
-    focus: 'Dart · Flutter · EVM · Fintech',
+    focus: 'Buchhaltung · Blockchains',
     blogLabel: 'Blog',
     contactLabel: 'Kontakt',
   ),
 };
 
-/// The headline of [lang] in the state in which the site [named] the product.
-Headline homeHeadline(Lang lang, {bool named = namesProduct}) =>
-    named ? homeCopy[lang]!.h1 : homeCopy[lang]!.h1Unnamed;
+/// The headline of [lang]; the same in both states.
+Headline homeHeadline(Lang lang) => homeCopy[lang]!.h1;
 
-/// The paragraph of [lang] in the state in which the site [named] the product.
-String homeLede(Lang lang, {bool named = namesProduct}) =>
-    named ? homeCopy[lang]!.lede : homeCopy[lang]!.ledeUnnamed;
+/// The products of [lang] in the state in which the site [named] the product.
+List<ProductEntry> homeProducts(Lang lang, {bool named = namesProduct}) =>
+    named ? homeCopy[lang]!.products : homeCopy[lang]!.productsUnnamed;

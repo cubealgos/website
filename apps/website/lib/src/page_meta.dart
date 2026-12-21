@@ -2,11 +2,11 @@
 
 /// Title, meta description and H1 of every page.
 ///
-/// Titles and descriptions come from the brand copy (the reframe copy
-/// direction C, brand decisions 56, 58 and 59, with the regulatory edits
-/// E-C-1 to E-C-3). Home and Contact name wearenotabank; [pageMetaUnnamed]
-/// holds their wording for the state in which the site does not
-/// ([namesProduct]).
+/// Titles and descriptions come from the brand copy (brand decisions 56, 58
+/// and 59). Home describes the fintech software studio and its two fields
+/// in parallel form, with no product and no stack name (owner's ruling of
+/// 2026-12-21). [pageMetaUnnamed] holds the wording that differs in the
+/// state in which the site does not name wearenotabank ([namesProduct]).
 library;
 
 import 'package:website/src/content/site_content.dart';
@@ -22,35 +22,35 @@ typedef PageMeta = ({String title, String description, String h1});
 const Map<PageKey, Map<Lang, PageMeta>> pageMeta = {
   PageKey.home: {
     Lang.en: (
-      title: 'Cube Algos UG | Software studio in Heinsberg',
+      title: 'Cube Algos UG | Fintech software studio in Heinsberg',
       description:
-          'Cube Algos makes wearenotabank: developer tools for EVM chains, '
-          'including smart contracts. The studio builds its own fintech and '
-          'EVM software with Dart and Flutter.',
-      h1: 'We build tools that connect Dart apps to EVM chains.',
+          'Cube Algos is a fintech software studio. We build software that '
+          'makes accounting traceable and software that connects '
+          'applications to blockchains.',
+      h1: 'We build our own software for accounting and blockchains.',
     ),
     Lang.de: (
-      title: 'Cube Algos UG | Softwarestudio in Heinsberg',
+      title: 'Cube Algos UG | Fintech-Softwarestudio in Heinsberg',
       description:
-          'Cube Algos baut wearenotabank: Entwicklerwerkzeuge für EVM-Chains, '
-          'darunter Smart Contracts. Das Studio schreibt eigene Fintech- und '
-          'EVM-Software in Dart und Flutter.',
-      h1: 'Wir bauen Werkzeuge, die Dart-Apps mit EVM-Chains verbinden.',
+          'Cube Algos ist ein Fintech-Softwarestudio: Wir bauen Software, die '
+          'Buchhaltung nachvollziehbar macht, und Software, die Anwendungen '
+          'mit Blockchains verbindet.',
+      h1: 'Wir bauen eigene Software für Buchhaltung und Blockchains.',
     ),
   },
   PageKey.contact: {
     Lang.en: (
       title: 'Contact | Cube Algos',
       description:
-          'Write to Cube Algos about collaboration, grants and press around '
-          'wearenotabank. Report vulnerabilities to security@cubealgos.de.',
+          'Write to Cube Algos about collaboration, integrations, grants and '
+          'press. Report vulnerabilities to security@cubealgos.de.',
       h1: 'Write to us.',
     ),
     Lang.de: (
       title: 'Kontakt | Cube Algos',
       description:
-          'Schreiben Sie Cube Algos zu Zusammenarbeit, Förderprogrammen und '
-          'Presse rund um wearenotabank. Schwachstellen melden Sie an '
+          'Schreiben Sie Cube Algos zu Zusammenarbeit, Integrationen, '
+          'Förderprogrammen und Presse. Schwachstellen melden Sie an '
           'security@cubealgos.de.',
       h1: 'Schreiben Sie uns.',
     ),
@@ -136,29 +136,11 @@ const Map<PageKey, Map<Lang, PageMeta>> pageMeta = {
   },
 };
 
-/// The wording of the pages that name wearenotabank when the site does not
-/// ([namesProduct] is false): Home carries the fallback H1 and a description
-/// built from it and the fallback subline (copy section 3.5), Contact the
-/// description of the live copy v3. Title and H1 of the other pages are the
-/// same in both states.
+/// The wording that differs when the site does not name wearenotabank
+/// ([namesProduct] is false): Contact carries the description of the live
+/// copy v3. Home names no product in its head data, so it is the same in
+/// both states, and so are title and H1 of every other page.
 const Map<PageKey, Map<Lang, PageMeta>> pageMetaUnnamed = {
-  PageKey.home: {
-    Lang.en: (
-      title: 'Cube Algos UG | Software studio in Heinsberg',
-      description:
-          'We build our own software for EVM chains: smart contracts, SDKs '
-          'and libraries, with a focus on Dart, from a studio in Heinsberg.',
-      h1: 'We build our own software for EVM chains.',
-    ),
-    Lang.de: (
-      title: 'Cube Algos UG | Softwarestudio in Heinsberg',
-      description:
-          'Wir bauen eigene Software für EVM-Chains: Smart Contracts, SDKs '
-          'und Bibliotheken, mit Schwerpunkt auf Dart, aus einem Studio in '
-          'Heinsberg.',
-      h1: 'Wir bauen eigene Software für EVM-Chains.',
-    ),
-  },
   PageKey.contact: {
     Lang.en: (
       title: 'Contact | Cube Algos',

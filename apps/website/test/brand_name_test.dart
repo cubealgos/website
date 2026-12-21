@@ -143,8 +143,8 @@ void main() {
         ).allMatches(html))
           m[1],
       ];
-      // The H1 marks the Dart apps; a mark that touched the name would have
-      // to cover the whole word.
+      // The H1 marks "eigene" / "our own"; a mark that touched the name would
+      // have to cover the whole word.
       expect(marks, [homeCopy[lang]!.h1.mark], reason: lang.code);
       for (final mark in marks) {
         expect(
@@ -208,32 +208,36 @@ void main() {
     expect(noHyphen(''), isEmpty);
   });
 
-  test('D3: the description and the paragraph carry the business object', () {
+  test('D3: the head and the statement carry the business object and no '
+      'name; where the name appears, its object is next to it', () {
     final object = {
-      Lang.de: RegExp('Software|Smart Contracts|Werkzeuge'),
-      Lang.en: RegExp('software|smart contracts|developer tools'),
+      Lang.de: RegExp('Software|Smart Contracts|[Ww]erkzeuge'),
+      Lang.en: RegExp('software|smart contracts|[Dd]eveloper tools'),
     };
     for (final lang in Lang.values) {
       final html = builtHtml(PageKey.home, lang);
       final description = RegExp('<meta name="description" content="([^"]*)"')
           .firstMatch(html)![1]!;
-      expect(description, contains('wearenotabank'));
+      // No product leads the page (owner's ruling of 2026-12-21): the
+      // description, the eyebrow, the H1 and the paragraph name none.
+      expect(description, isNot(contains('wearenotabank')));
       expect(description, matches(object[lang]!), reason: lang.code);
       // The share tags repeat it; the share image carries the eyebrow.
       expect(
         html,
         contains('<meta property="og:description" content="$description"/>'),
       );
-      // The first paragraph, directly under the H1, names it too.
-      final paragraph = mainBlocks(html)[2];
-      expect(paragraph, matches(object[lang]!), reason: lang.code);
-      // The name sits in the same paragraph as its object.
-      expect(paragraph, contains('wearenotabank'));
-      // And so does the title's neighbour: the eyebrow names the studio kind.
-      expect(
-        mainBlocks(html).first,
-        matches(RegExp('studio', caseSensitive: false)),
-      );
+      final blocks = mainBlocks(html);
+      for (final block in blocks.take(3)) {
+        expect(block, isNot(contains('wearenotabank')), reason: block);
+      }
+      expect(blocks[2], matches(object[lang]!), reason: lang.code);
+      // The eyebrow names the studio kind.
+      expect(blocks.first, matches(RegExp('studio', caseSensitive: false)));
+      // In the fact sheet the name is directly followed by its object.
+      final i = blocks.indexOf('wearenotabank');
+      expect(i, isNonNegative, reason: lang.code);
+      expect(blocks[i + 1], matches(object[lang]!), reason: lang.code);
     }
   });
 
