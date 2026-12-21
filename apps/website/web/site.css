@@ -1066,7 +1066,8 @@ h3 {
   }
 }
 
-/* A light stage for the confused fish (its `?` is ink). */
+/* A light stage for the confused fish (its `?` is ink); the release's fixed
+   white primitive, the same in both themes. */
 .fish-stage {
   --c: var(--chamfer-lg);
 
@@ -1130,8 +1131,8 @@ h3 {
   animation-delay: calc(var(--i, 0) * var(--duration-instant) * 0.6);
 }
 
-/* The amber underline under the key phrase (the highlight role, the one small
-   amber accent on the site): drawn left to right once. */
+/* The sky underline under the key phrase (the highlight role, the one small
+   sky accent on the site): drawn left to right once. */
 @keyframes draw {
   from {
     background-size: 0 0.12em;

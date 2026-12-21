@@ -63,15 +63,17 @@ void main() {
       }
     });
 
-    test('the focus ring is accent-text, not amber (${theme.key})', () {
+    test('the focus ring is accent-text, not the highlight (${theme.key})', () {
       expect(theme.value['--color-focus'], theme.value['--color-accent-text']);
     });
 
-    test('the accent roles are navy, amber is the highlight only '
+    test('the accent roles are navy, sky is the highlight only '
         '(${theme.key})', () {
-      final navy = theme.key == 'light'
-          ? light['--color-primitive-navy']
-          : light['--color-primitive-navy-dark'];
+      final dark = theme.key != 'light';
+      final navy =
+          light[dark
+              ? '--color-primitive-navy-dark'
+              : '--color-primitive-navy'];
       for (final role in [
         '--color-accent-fill',
         '--color-accent-text',
@@ -79,13 +81,20 @@ void main() {
       ]) {
         expect(theme.value[role], navy, reason: role);
       }
-      final amber = light['--color-primitive-amber'];
-      final amberRoles = [
+      final sky =
+          light[dark ? '--color-primitive-sky-dark' : '--color-primitive-sky'];
+      expect(sky, dark ? '#B5DEF7' : '#67A5D9');
+      final skyRoles = [
         for (final e in theme.value.entries)
-          if (e.value == amber && !e.key.startsWith('--color-primitive-'))
-            e.key,
+          if (e.value == sky && !e.key.startsWith('--color-primitive-')) e.key,
       ];
-      expect(amberRoles, ['--color-highlight-fill']);
+      expect(skyRoles, ['--color-highlight-fill']);
+    });
+
+    test('no role reads the retired amber (${theme.key})', () {
+      for (final e in theme.value.entries) {
+        expect(e.value.toUpperCase(), isNot('#D9831A'), reason: e.key);
+      }
     });
   }
 

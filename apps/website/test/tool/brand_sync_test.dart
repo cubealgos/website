@@ -201,13 +201,13 @@ void main() {
     expect(checkBrand(Directory('web/brand'), lock), isEmpty);
   });
 
-  test('brand.lock.json pins branding v2.0.0 by tag and checksum', () {
+  test('brand.lock.json pins branding v2.1.0 by tag and checksum', () {
     final lock = parseLock(File(lockFileName).readAsStringSync());
-    expect(lock.tag, 'v2.0.0');
-    // sha256 of the SHA256SUMS asset of github.com/cubealgos/branding v2.0.0.
+    expect(lock.tag, 'v2.1.0');
+    // sha256 of the SHA256SUMS asset of github.com/cubealgos/branding v2.1.0.
     expect(
       lock.sums,
-      '2db917dac49ad5c4825b3e1f3428857714d852b26c16ffa1fe33c9ffa2426e97',
+      '6a65d1a53380d192bd84213326cfb5ff73206eb734f76e45f57c092c89c30d59',
     );
   });
 
