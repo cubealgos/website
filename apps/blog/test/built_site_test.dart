@@ -137,7 +137,8 @@ void main() {
     final found = problems({
       'a/index.html': body(
         '<title>Logbuch: look inside an auditor\n  package</title>'
-        '<img alt="Ein PRÜFUNGSPAKET" src="/a.png"/>',
+        '<img alt="Ein PRÜFUNGSPAKET" src="/a.png"/>'
+        '<a href="https://github.com/WeAreNotABank">x</a>',
       ),
       'b/index.html': body(
         '<a href="https://cubealgos.de/en/auditor-package/">Logbuch</a>'
@@ -151,6 +152,12 @@ void main() {
     expect(
       found,
       contains('a/index.html: says "Prüfungspaket", an internal name'),
+    );
+    expect(
+      found,
+      contains(
+        'a/index.html: names "wearenotabank", which the site no longer names',
+      ),
     );
     expect(found.where((f) => f.startsWith('b/')), isEmpty);
   });

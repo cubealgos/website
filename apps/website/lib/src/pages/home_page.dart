@@ -19,23 +19,14 @@ import 'package:website/src/widgets.dart';
 /// on the ledger card: the products, focus, the newest post and contact, with
 /// the company, register entry and Impressum link under it.
 class HomePage extends StatelessComponent {
-  /// Creates the home page in [lang] showing [content]. [productNamed] is
-  /// whether the page names wearenotabank (the site's [namesProduct]).
-  const new({
-    required this.lang,
-    required this.content,
-    this.productNamed = namesProduct,
-    super.key,
-  });
+  /// Creates the home page in [lang] showing [content].
+  const new({required this.lang, required this.content, super.key});
 
   /// The page's language.
   final Lang lang;
 
   /// The posts of the site.
   final SiteContent content;
-
-  /// Whether the Produkte row lists wearenotabank.
-  final bool productNamed;
 
   @override
   Component build(BuildContext context) {
@@ -103,8 +94,7 @@ class HomePage extends StatelessComponent {
         ]),
         dl(classes: 'stack', [
           _row(c.productLabel, [
-            for (final entry in homeProducts(lang, named: productNamed))
-              _product(entry),
+            for (final entry in homeProducts(lang)) _product(entry),
           ]),
           _row(c.focusLabel, [t(c.focus)]),
           if (post != null)
@@ -137,8 +127,8 @@ class HomePage extends StatelessComponent {
   }
 
   /// One product, in the same shape for each: its name as a link, then its
-  /// object and its status, each on its own line under it, unlinked (a name
-  /// in them, viem_dart, is never hyphenated). The name is in a span: the
+  /// object and its status, each on its own line under it, unlinked. The
+  /// name is in a span: the
   /// renderer lays out an inline parent's content on one line, so no space
   /// sits between the name and the arrow (inside the link it would be
   /// underlined).
@@ -151,7 +141,6 @@ class HomePage extends StatelessComponent {
           href: switch (entry.key) {
             ProductKey.logbuch => pathFor(PageKey.auditorPackage, lang),
             ProductKey.volyt => volytUrl,
-            ProductKey.wearenotabank => wearenotabankOrgUrl,
           },
           attributes: external ? const {'rel': 'noreferrer'} : null,
         ),

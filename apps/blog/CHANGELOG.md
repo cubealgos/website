@@ -6,6 +6,7 @@ All notable changes to `blog` are documented in this file. The format follows
 
 ## Unreleased
 
+- `tool/check_built.dart` fails a page that names wearenotabank, in its text, a link or an attribute (`droppedNames`): the owner dropped the name from cubealgos.de on 2026-12-21, the blog included (#18).
 - `web/brand/tokens.css` follows the website's brand sync to branding v2.1.0: the accent roles are navy in both themes (`#1F3C70` light, `#8FB1EA` dark), so links, the accent bars and the share cards' accent read navy; the `highlight-fill` role is sky (`#67A5D9` light, `#B5DEF7` dark) and no role is amber any more; the blog does not use the highlight (#14).
 
 ### Added

@@ -101,21 +101,23 @@ void main() {
         );
       });
 
-      test('only the integrations topic names wearenotabank', () {
+      test('no topic and no head names wearenotabank', () {
+        // The site no longer names it (owner, 2026-12-21): the integrations
+        // topic speaks of the studio's open-source projects.
         final text = mainBlocks(html).join('\n');
-        expect(text, contains('wearenotabank'));
-        // No product leads the page: the head and the other topics name none
-        // (owner's ruling of 2026-12-21).
+        expect(text, isNot(contains('notabank')));
+        expect(html, isNot(contains('notabank')));
         expect(
           pageMeta[PageKey.contact]![lang]!.description,
-          isNot(contains('wearenotabank')),
+          isNot(contains('notabank')),
         );
         expect(
-          [
-            for (final t in contactCopy[lang]!.topics)
-              if (t.text.contains('wearenotabank')) t.lead,
-          ],
-          [if (lang == Lang.de) 'Integrationen.' else 'Integrations.'],
+          contactCopy[lang]!.topics[1].text,
+          contains(
+            lang == Lang.de
+                ? 'eines unserer Open-Source-Projekte'
+                : 'one of our open-source projects',
+          ),
         );
         // Collaboration names both fields, in the same form.
         expect(
@@ -127,7 +129,7 @@ void main() {
                 : 'in traditional finance or in finance on the blockchain',
           ),
         );
-        // Integrations point to the repositories of the product, in public.
+        // The four topics, in this order.
         expect(
           contactCopy[lang]!.topics.map((t) => t.lead).toList(),
           lang == Lang.de

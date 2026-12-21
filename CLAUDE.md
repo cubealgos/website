@@ -17,7 +17,7 @@ VAT ID, email, phone) (see `NOTICE`).
 | start work on an issue | Branches below: new worktree, never the main checkout |
 | add a dependency | its licence must be on the allow list of the licence gate (`tool/licence_check.dart`); copyleft is denied |
 | add a post | `apps/blog/README.md` "Writing a post": one Markdown file per post and language under `apps/blog/content/`, validated at build time. The website itself carries no post (they live on the blog); `apps/website/content/README.md` still describes its format |
-| name wearenotabank, or stop naming it | one switch, `namesProduct` in `apps/website/lib/src/outbound.dart` (brand decisions 58 and 59; the constraints D1 to D10 of wearenotabank `DEC-082`): flip it, re-run `fvm dart run tool/og_images.dart` (in `apps/website`), and `product_state_test.dart` shows what the other state looks like |
+| name a product on the site | the owner decided on 2026-12-21 that neither site names wearenotabank or links its organisation; `apps/website/test/no_wearenotabank_test.dart`, `brand_name_test.dart` and the blog's `tool/check_built.dart` fail if it comes back |
 | touch brand assets or page copy | they are all rights reserved, not covered by Apache-2.0 (`NOTICE`, README "Licence") |
 | change the blog's theme | `apps/blog/web/theme.css` is the one theme file; the layout (`blog.css`) is not edited; `apps/blog/README.md` "Theming" |
 | cut a release | `apps/website/docs/releasing.md` (site) or `apps/blog/docs/releasing.md` (blog); the tag forms `vX.Y.Z` and `blog-vX.Y.Z` and the asset names `site-vX.Y.Z.tar.gz` and `blog-vX.Y.Z.tar.gz` are what the server pulls, so they do not change |

@@ -58,10 +58,6 @@ void main() {
       late String html;
       setUp(() => html = builtHtml(PageKey.home, lang));
 
-      test('the site ships the named state', () {
-        expect(namesProduct, isTrue);
-      });
-
       test('the page shows exactly the copy, in order', () {
         expect(mainBlocks(html), expectedBlocks(lang));
       });
@@ -135,7 +131,7 @@ void main() {
 
       test('the outbound arrow is decoration, hidden from assistive tech', () {
         final arrows = RegExp('<svg class="ext"[^>]*>').allMatches(html);
-        expect(arrows, hasLength(2), reason: 'Volyt and wearenotabank');
+        expect(arrows, hasLength(1), reason: 'Volyt');
         for (final m in arrows) {
           expect(m[0], contains('aria-hidden="true"'));
           expect(m[0], contains('focusable="false"'));
@@ -168,23 +164,14 @@ void main() {
         // All of the studio's products, alphabetical, none singled out; each
         // the name as a link, then its object and its status on their own
         // lines under it.
-        expect(c.products.map((e) => e.name), [
-          'Logbuch',
-          'Volyt',
-          'wearenotabank',
-        ]);
+        expect(c.products.map((e) => e.name), ['Logbuch', 'Volyt']);
         final compact = html.replaceAll(RegExp(r'>\s+<'), '><');
-        const nohy = '<span class="nohy">viem_dart</span>';
-        String line(String cls, String text) =>
-            '<p class="$cls">${text.replaceAll('viem_dart', nohy)}</p>';
+        String line(String cls, String text) => '<p class="$cls">$text</p>';
         String name(ProductEntry e) => switch (e.key) {
           ProductKey.logbuch =>
             '<a href="${pathFor(PageKey.auditorPackage, lang)}">Logbuch</a>',
           ProductKey.volyt =>
             '<a rel="noreferrer" href="$volytUrl">Volyt<svg class="ext"',
-          ProductKey.wearenotabank =>
-            '<a rel="noreferrer" href="$wearenotabankOrgUrl"><span '
-                'class="nohy">wearenotabank</span><svg class="ext"',
         };
         for (final e in c.products) {
           expect(e.object, isNotEmpty);
@@ -203,16 +190,15 @@ void main() {
             reason: e.name,
           );
         }
-        expect('class="b-sheet-product"'.allMatches(html), hasLength(3));
-        // viem_dart stands under wearenotabank, and nowhere else.
-        expect(c.products.last.status, contains('viem_dart'));
-        expect('viem_dart'.allMatches(compact), hasLength(1));
+        expect('class="b-sheet-product"'.allMatches(html), hasLength(2));
+        // wearenotabank and viem_dart are named nowhere (owner, 2026-12-21).
+        expect(compact, isNot(contains('notabank')));
+        expect(compact, isNot(contains('viem')));
         // Volyt says only what its own pre-launch site says.
         expect(
           c.products[1].status,
           lang == Lang.de ? 'Noch nicht erhältlich' : 'Not available yet',
         );
-        expect('href="$wearenotabankOrgUrl"'.allMatches(html), hasLength(1));
         expect('href="$volytUrl"'.allMatches(html), hasLength(1));
       });
 
@@ -344,7 +330,7 @@ void main() {
           ).allMatches(html))
             m[1]!,
         };
-        expect(hrefs, {volytUrl, wearenotabankOrgUrl, linkedinCompanyUrl});
+        expect(hrefs, {volytUrl, linkedinCompanyUrl});
         expect(html, contains('rel="noreferrer"'));
       });
     });

@@ -13,12 +13,11 @@
 /// line in its own field's terms, status, link. The copy offers no client
 /// work, names no price and claims nothing a product does not back today.
 ///
-/// The page exists in two states ([namesProduct]). They differ only in the
-/// Produkte row: named, it lists wearenotabank too. Everything that differs
-/// is a field here.
+/// The Produkte row lists Logbuch and Volyt. The site no longer names
+/// wearenotabank (owner, 2026-12-21), and with it the second state of the
+/// page is gone.
 library;
 
-import 'package:website/src/outbound.dart';
 import 'package:website/src/routes.dart';
 
 /// A headline in three parts; `mark` carries the drawn underline and is
@@ -45,11 +44,6 @@ enum ProductKey {
 
   /// The money app, before its launch; its own site is volyt.de.
   volyt,
-
-  /// The GitHub organisation of the developer tools (wearenotabank
-  /// `DEC-082`: the name always in lower case, D2, and never without its
-  /// object, D3).
-  wearenotabank,
 }
 
 /// All copy of the home page in one language.
@@ -74,12 +68,9 @@ typedef HomeCopy = ({
   String sheetTitle,
   String productLabel,
 
-  /// The products of the named state ([namesProduct]), in alphabetical order:
-  /// equal examples, none set above the other.
+  /// The products, in alphabetical order: equal examples, none set above
+  /// the other.
   List<ProductEntry> products,
-
-  /// The products of the unnamed state: without wearenotabank.
-  List<ProductEntry> productsUnnamed,
   String focusLabel,
 
   /// The studio's two fields, in the same order as in the H1.
@@ -88,8 +79,9 @@ typedef HomeCopy = ({
   String contactLabel,
 });
 
-// "Financial statements", not "annual accounts": the products share a row,
-// and wearenotabank D5 keeps "account" off it (regulated_language_test).
+// "Financial statements", not "annual accounts": the products share a row
+// with Volyt, a money app, and the row carries no banking word such as
+// "account" (regulated_language_test).
 const ProductEntry _logbuchEn = (
   key: ProductKey.logbuch,
   name: 'Logbuch',
@@ -132,17 +124,7 @@ const Map<Lang, HomeCopy> homeCopy = {
     contactLink: 'Write to us',
     sheetTitle: 'At a glance',
     productLabel: 'Products',
-    products: [
-      _logbuchEn,
-      _volytEn,
-      (
-        key: ProductKey.wearenotabank,
-        name: 'wearenotabank',
-        object: 'Developer tools for EVM chains',
-        status: 'viem_dart is open source',
-      ),
-    ],
-    productsUnnamed: [_logbuchEn, _volytEn],
+    products: [_logbuchEn, _volytEn],
     focusLabel: 'Focus',
     focus: 'Traditional finance · Finance on the blockchain',
     blogLabel: 'Blog',
@@ -161,17 +143,7 @@ const Map<Lang, HomeCopy> homeCopy = {
     contactLink: 'Schreiben Sie uns',
     sheetTitle: 'Steckbrief',
     productLabel: 'Produkte',
-    products: [
-      _logbuchDe,
-      _volytDe,
-      (
-        key: ProductKey.wearenotabank,
-        name: 'wearenotabank',
-        object: 'Entwicklerwerkzeuge für EVM-Chains',
-        status: 'viem_dart ist Open Source',
-      ),
-    ],
-    productsUnnamed: [_logbuchDe, _volytDe],
+    products: [_logbuchDe, _volytDe],
     focusLabel: 'Schwerpunkt',
     focus: 'Klassisches Finanzwesen · Finanzen auf der Blockchain',
     blogLabel: 'Blog',
@@ -182,6 +154,5 @@ const Map<Lang, HomeCopy> homeCopy = {
 /// The headline of [lang]; the same in both states.
 Headline homeHeadline(Lang lang) => homeCopy[lang]!.h1;
 
-/// The products of [lang] in the state in which the site [named] the product.
-List<ProductEntry> homeProducts(Lang lang, {bool named = namesProduct}) =>
-    named ? homeCopy[lang]!.products : homeCopy[lang]!.productsUnnamed;
+/// The products of [lang].
+List<ProductEntry> homeProducts(Lang lang) => homeCopy[lang]!.products;

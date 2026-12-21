@@ -43,11 +43,7 @@ void main() {
   test('an Organization with a brand is rejected: no product singled out', () {
     final bad = {
       ...organizationJsonLd(),
-      'brand': {
-        '@type': 'Brand',
-        'name': 'wearenotabank',
-        'url': wearenotabankOrgUrl,
-      },
+      'brand': {'@type': 'Brand', 'name': 'Volyt', 'url': volytUrl},
     };
     expect(organizationProblems(bad), ['brand is set']);
     expect(jsonEncode(organizationJsonLd()), isNot(contains('notabank')));

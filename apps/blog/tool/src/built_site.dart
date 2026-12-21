@@ -86,11 +86,21 @@ const List<String> internalJargon = [
   'auditpkg file',
 ];
 
+/// The names the sites no longer carry (owner, 2026-12-21: wearenotabank is
+/// dropped from cubealgos.de, the blog included). Matched like the jargon, in
+/// links and attributes too.
+const List<String> droppedNames = ['wearenotabank'];
+
 void _checkJargon(String rel, String html, List<Finding> out) {
   final text = html.replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
   for (final phrase in internalJargon) {
     if (text.contains(phrase.toLowerCase())) {
       out.add(Finding(rel, 'says "$phrase", an internal name'));
+    }
+  }
+  for (final name in droppedNames) {
+    if (text.contains(name)) {
+      out.add(Finding(rel, 'names "$name", which the site no longer names'));
     }
   }
 }

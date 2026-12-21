@@ -25,7 +25,7 @@ This is the site's package inside the monorepo (see the repo root `README.md`): 
 | `fvm dart run tool/package_release.dart --tag vX.Y.Z` | Packs `build/jaspr/` into the reproducible release archive plus `.sha256` in `dist/` (what `release.yml` runs; see `docs/releasing.md`). |
 | `fvm dart run tool/brand_sync.dart [--version vX.Y.Z]` | Vendors a pinned `cubealgos/branding` release into `web/brand/` (downloads over HTTPS, verifies every asset against the release's `SHA256SUMS`, writes nothing on a mismatch) and records the tag and per-file sha256 in `brand.lock.json`. `--check` re-hashes `web/brand/` offline. |
 | `fvm dart run tool/auditor_demos.dart [--check]` | Writes `web/auditor-package/demos.js` (the two demo packages of `auditor_package/` as base64, so the page loads them with itself and opening one makes no request). Re-run and commit after replacing a demo package; a test fails while the script is stale. |
-| `fvm dart run tool/og_images.dart [--check]` | Renders the two share images (`web/og/og-de.png`, `og-en.png`, 1200 x 630) with headless Chrome from the vendored lockup, the fonts and the home eyebrow and H1 of each language, and records a digest of the inputs in `tool/og_images.lock`. `--check` (run by `html-check`, offline) fails when the inputs changed since the images were made or an image is not 1200 x 630. Re-run and commit after changing the home H1 or eyebrow (or `namesProduct`), the lockup, the fonts or the tokens. |
+| `fvm dart run tool/og_images.dart [--check]` | Renders the two share images (`web/og/og-de.png`, `og-en.png`, 1200 x 630) with headless Chrome from the vendored lockup, the fonts and the home eyebrow and H1 of each language, and records a digest of the inputs in `tool/og_images.lock`. `--check` (run by `html-check`, offline) fails when the inputs changed since the images were made or an image is not 1200 x 630. Re-run and commit after changing the home H1 or eyebrow, the lockup, the fonts or the tokens. |
 | `fvm dart run tool/hooks.dart` *(repo root)* | Installs the git hooks (`git config core.hooksPath tool/hooks`, relative to the repo root). Run once per clone: the `commit-msg` hook then rejects any subject not shaped `type(scope): description (#N)`. |
 
 The static build starts a temporary server on port 8080 to crawl the routes, so stop `jaspr serve` before building or running the tests.
@@ -105,8 +105,8 @@ releases exclude.
 | `lib/app.dart` | Root component: reports all routes to the build, renders the page shell for the request path. |
 | `lib/src/routes.dart` | The route table (page keys, both paths, the pages of posts, switch target, `routesFor`). |
 | `lib/src/redirects.dart` | The retired About URLs and the redirect page each is built as. |
-| `lib/src/outbound.dart` | The outbound link allow-list and `namesProduct`, the one switch that names wearenotabank or not. |
-| `lib/src/page_meta.dart` | Title, description and H1 per page and language (and their wording for the state that does not name wearenotabank); a post's come from its data file. |
+| `lib/src/outbound.dart` | The outbound link allow-list. |
+| `lib/src/page_meta.dart` | Title, description and H1 per page and language; a post's come from its data file. |
 | `lib/src/content/` | The posts (`post.dart`, `markdown.dart`: the blog's small Markdown) and `SiteContent`, what the pages and checks read. |
 | `lib/src/pages/` | The page bodies: Home, Contact, the blog index and a post, the 404. |
 | `content/` | One Markdown file per post and language (`content/README.md`). |

@@ -169,9 +169,6 @@ void main() {
     for (final lang in Lang.values) {
       final pages = {
         'home': await renderHtml(HomePage(lang: lang, content: content)),
-        'home unnamed': await renderHtml(
-          HomePage(lang: lang, content: content, productNamed: false),
-        ),
         'blog': await renderHtml(BlogIndexPage(lang: lang, content: content)),
       };
       for (final MapEntry(:key, :value) in pages.entries) {
