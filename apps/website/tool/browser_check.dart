@@ -20,7 +20,7 @@
 //    easings are the tokens; only transform, opacity and the underline's
 //    background-size animate; button press and hover;
 //  * the retired About URLs, opened in the browser, end on the home page of
-//    their language;
+//    their language, and the Logbuch page's old URLs on the Logbuch page;
 //  * the auditor-package page, both languages: each demo button, the file pick
 //    and a drop open a package in the framed viewer, every view of the viewer
 //    is visited, and after the load event the page and its frames make no
@@ -40,6 +40,7 @@ import 'package:website/src/auditor_package.dart';
 import 'package:website/src/content/site_content.dart';
 import 'package:website/src/copy/home_copy.dart';
 import 'package:website/src/page.dart' show revealPages;
+import 'package:website/src/page_meta.dart' show fixedMeta;
 import 'package:website/src/redirects.dart';
 import 'package:website/src/routes.dart';
 
@@ -353,7 +354,8 @@ Future<void> main(List<String> args) async {
       }
     }
 
-    // 5a. The retired About URLs land on the home page of their language.
+    // 5a. The retired About URLs land on the home page of their language, the
+    // Logbuch page's old URLs on the Logbuch page.
     // 6. The favicon set loads without a 404 and the SVG mark switches to
     // paper in a dark browser theme.
     failures
@@ -637,13 +639,14 @@ String _js(String s) => jsonEncode(s);
 
 // --- Retired pages -----------------------------------------------------------
 
-/// Each retired page, opened in the browser, ends on the home page of its
-/// language (the refresh in its head) and says so in `<html lang>`.
+/// Each retired page that leads to a page of this site, opened in the
+/// browser, ends on that page in its language (the refresh in its head): its
+/// path, `<html lang>` and H1.
 Future<List<String>> _redirectChecks(ChromePage page, String base) async {
   final failures = <String>[];
   await page.setViewport(1280, 800);
   await page.setMedia();
-  for (final r in redirects) {
+  for (final r in sameSiteRedirects) {
     await page.goto('$base${r.path}');
     String? path;
     for (var i = 0; i < 40 && path != r.target; i++) {
@@ -657,7 +660,10 @@ Future<List<String>> _redirectChecks(ChromePage page, String base) async {
     );
     if (path != r.target ||
         lang != r.lang.code ||
-        h1 != headlineText(homeHeadline(r.lang))) {
+        h1 !=
+            (r.to == PageKey.home
+                ? headlineText(homeHeadline(r.lang))
+                : fixedMeta(r.to, r.lang).h1)) {
       failures.add(
         'redirect: ${r.path} ended on $path ($lang, "$h1"), expected '
         '${r.target} (${r.lang.code})',

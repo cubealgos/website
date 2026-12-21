@@ -19,6 +19,16 @@ They are no routes: no sitemap entry, no navigation item, and nothing on the sit
 them to these rules and `browser_check` opens each and checks that it ends on the home page of its language
 (`test/built_output_test.dart` and `test/tool/html_check_test.dart` pin the same).
 
+## The Logbuch page's old addresses
+
+The Logbuch page moved from `/pruefungspaket/` and `/en/auditor-package/` to `/logbuch/` and `/en/logbuch/` (#22).
+`movedPages` in `lib/src/redirects.dart` lists the old paths and `tool/build.dart` writes a page at each
+(`build/jaspr/pruefungspaket/index.html`, `build/jaspr/en/auditor-package/index.html`), in the same form as above
+with the Logbuch page of its language as the target: refresh, `rel="canonical"` at `https://cubealgos.de/logbuch/`
+(`/en/logbuch/`), `noindex`, and a link „Zu Logbuch" / "Go to Logbuch". `html_check`, `browser_check` (it ends on the
+Logbuch page, path, language and H1) and `test/built_output_test.dart` check them. The vendored viewer the page
+frames keeps its folder, `/auditor-package/viewer/`.
+
 ## Posts that moved to the blog
 
 The two posts that were on this site (`/blog/ki-agenten-in-unseren-repositories/`,
@@ -44,6 +54,10 @@ another site on the same server shares:
 	redir /ueber/ /      301
 	redir /en/about /en/ 301
 	redir /en/about/ /en/ 301
+	redir /pruefungspaket /logbuch/ 301
+	redir /pruefungspaket/ /logbuch/ 301
+	redir /en/auditor-package /en/logbuch/ 301
+	redir /en/auditor-package/ /en/logbuch/ 301
 	import static_site /srv/current
 }
 ```

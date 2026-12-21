@@ -137,9 +137,10 @@ Redirect? _redirectAt(String path) {
   return retiredPages.where((r) => r.file == normal).firstOrNull;
 }
 
-/// A retired page redirects at once to the home page of its language, names
-/// that page as canonical, is `noindex` and carries no alternates (explicit
-/// exemptions from the rules of an indexable page, not a skip).
+/// A retired page redirects at once to its target (the home page or the
+/// Logbuch page of its language, or a moved post), names that page as
+/// canonical, is `noindex` and carries no alternates (explicit exemptions from
+/// the rules of an indexable page, not a skip).
 void _checkRedirect(
   Redirect r,
   _Page page,

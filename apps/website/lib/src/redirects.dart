@@ -10,6 +10,10 @@
 /// a permanent redirect), names the home page as canonical and is `noindex`. A
 /// true `301` is the server's job: `docs/redirects.md` has the rule.
 ///
+/// The Logbuch page moved from `/pruefungspaket/` and `/en/auditor-package/`
+/// to `/logbuch/` and `/en/logbuch/` (#22): its old addresses keep a page in
+/// the same form that leads to the new one ([movedPages]).
+///
 /// The posts that moved to the blog (`blog.cubealgos.de`) keep a page at their
 /// old address in the same form: it names the post's new address as canonical
 /// and carries a link to it ([movedPosts]).
@@ -19,12 +23,15 @@ import 'package:website/src/copy/not_found_copy.dart';
 import 'package:website/src/icons.dart';
 import 'package:website/src/routes.dart';
 
-/// A retired page: the [path] it answered at and the language of the home page
-/// it leads to.
+/// A retired page: the [path] it answered at, the page of this site it leads
+/// to ([to], the home page unless set) and the language of that page.
 class Redirect {
-  /// Creates the redirect from [path] to the home page in [lang], or to the
+  /// Creates the redirect from [path] to the page [to] in [lang], or to the
   /// absolute address [movedTo] when the page moved to another site.
-  const new(this.path, this.lang, {this.movedTo});
+  const new(this.path, this.lang, {this.to = PageKey.home, this.movedTo});
+
+  /// The page of this site the redirect leads to; ignored with [movedTo].
+  final PageKey to;
 
   /// The absolute address the page moved to, or `null` for a redirect to the
   /// home page.
@@ -33,14 +40,14 @@ class Redirect {
   /// The retired path, directory style (`/ueber/`).
   final String path;
 
-  /// The language of the target, the home page of that language.
+  /// The language of the target.
   final Lang lang;
 
   /// The path of the target.
-  String get target => movedTo ?? pathFor(PageKey.home, lang);
+  String get target => movedTo ?? pathFor(to, lang);
 
   /// The absolute URL of the target.
-  String get targetUrl => movedTo ?? urlFor(PageKey.home, lang);
+  String get targetUrl => movedTo ?? urlFor(to, lang);
 
   /// The file the build writes, relative to the build directory.
   String get file => '${path.substring(1)}index.html';
@@ -50,6 +57,13 @@ class Redirect {
 const List<Redirect> redirects = [
   Redirect('/ueber/', Lang.de),
   Redirect('/en/about/', Lang.en),
+];
+
+/// The pages that moved to another address on this site: the Logbuch page,
+/// from `/pruefungspaket/` and `/en/auditor-package/` (#22).
+const List<Redirect> movedPages = [
+  Redirect('/pruefungspaket/', Lang.de, to: PageKey.auditorPackage),
+  Redirect('/en/auditor-package/', Lang.en, to: PageKey.auditorPackage),
 ];
 
 /// The origin of the blog the posts moved to.
@@ -70,9 +84,16 @@ const List<Redirect> movedPosts = [
   ),
 ];
 
-/// Every retired page the build writes: the redirects to the home page and the
-/// moved posts.
-const List<Redirect> retiredPages = [...redirects, ...movedPosts];
+/// Every retired page the build writes: the redirects to the home page, the
+/// moved pages and the moved posts.
+const List<Redirect> retiredPages = [
+  ...redirects,
+  ...movedPages,
+  ...movedPosts,
+];
+
+/// Every retired page that leads to a page of this site.
+const List<Redirect> sameSiteRedirects = [...redirects, ...movedPages];
 
 const Map<Lang, ({String title, String description, String link})> _movedText =
     {
@@ -87,6 +108,20 @@ const Map<Lang, ({String title, String description, String link})> _movedText =
         link: 'Read the post on the blog',
       ),
     };
+
+const Map<Lang, ({String title, String description, String link})>
+_logbuchText = {
+  Lang.de: (
+    title: 'Weiterleitung zu Logbuch | Cube Algos',
+    description: 'Die Seite zu Logbuch hat eine neue Adresse.',
+    link: 'Zu Logbuch',
+  ),
+  Lang.en: (
+    title: 'Redirecting to Logbuch | Cube Algos',
+    description: 'The Logbuch page has a new address.',
+    link: 'Go to Logbuch',
+  ),
+};
 
 const Map<Lang, ({String title, String description})> _text = {
   Lang.de: (
@@ -104,7 +139,11 @@ const Map<Lang, ({String title, String description})> _text = {
 /// not follow the refresh. Same-origin resources only, no inline CSS or
 /// script.
 String redirectHtml(Redirect r) {
-  final movedText = r.movedTo == null ? null : _movedText[r.lang]!;
+  final movedText = r.movedTo != null
+      ? _movedText[r.lang]!
+      : r.to == PageKey.auditorPackage
+      ? _logbuchText[r.lang]!
+      : null;
   final title = movedText?.title ?? _text[r.lang]!.title;
   final description = movedText?.description ?? _text[r.lang]!.description;
   final link = movedText?.link ?? notFoundCopy[r.lang]!.homeAction;

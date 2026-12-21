@@ -62,7 +62,9 @@ How to test:
 | 404 | EN | `/en/404.html` | pass | pending: maintainer | pending: maintainer | pending: maintainer | pending: maintainer | pending: maintainer | pending: maintainer |
 
 About folded into Home (brand decision 59). `/ueber/` and `/en/about/` are redirect pages (`docs/redirects.md`): a
-browser never stays on them, so they have no row; `browser_check` opens them and checks that they end on Home. Home
+browser never stays on them, so they have no row; `browser_check` opens them and checks that they end on Home. The
+same holds for the Logbuch page's old addresses `/pruefungspaket/` and `/en/auditor-package/`, which end on `/logbuch/`
+and `/en/logbuch/` (#22). Home
 changed to the business card (the statement and the fact sheet), so its row needs a new manual run.
 
 ### Log
