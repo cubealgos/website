@@ -76,7 +76,7 @@ const Map<PageKey, Map<Lang, PageMeta>> pageMeta = {
           'führt jede Zahl auf ihren Beleg zurück. Probieren Sie zwei '
           'erfundene Beispiele aus oder Ihre eigene Logbuch-Datei. Nichts '
           'wird hochgeladen.',
-      h1: 'Logbuch: jede Zahl im Jahresabschluss bis zu ihrem Beleg verfolgen.',
+      h1: 'Logbuch: jede Zahl im Abschluss bis zu ihrem Beleg verfolgen.',
     ),
   },
   PageKey.blog: {
