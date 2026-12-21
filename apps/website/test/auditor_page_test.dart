@@ -63,9 +63,50 @@ void main() {
         expect(frame, contains('title="${c.frameTitle}"'));
       });
 
-      test('says the company is invented and links the viewer source', () {
+      test('names Logbuch in the title, the heading and the frame', () {
+        expect(
+          RegExp('<title>([^<]*)</title>').firstMatch(html)![1],
+          startsWith('Logbuch'),
+        );
+        expect(
+          RegExp('<h1[^>]*>([^<]*)</h1>').firstMatch(html)![1],
+          startsWith('Logbuch'),
+        );
+        expect(c.frameTitle, startsWith('Logbuch'));
+        expect(c.sourceLink, contains('Logbuch'));
+      });
+
+      test('says in a callout of its own that the company is made up', () {
+        final callout = RegExp('<p class="ap-fiction">([^<]*)</p>')
+            .firstMatch(html);
+        expect(callout, isNotNull);
+        expect(callout![1]!.replaceAll(RegExp(r'\s+'), ' ').trim(), c.fiction);
+        expect(c.fiction, contains(lang == Lang.de ? 'erfunden' : 'made up'));
+        expect(c.fiction, contains('Kiesel Codewerk Muster UG'));
+      });
+
+      test("links nothing to Logbuch's own address (not set up yet)", () {
+        expect(html, isNot(contains('logbuch.cubealgos.de')));
+      });
+
+      test('is not in the navigation', () {
+        // The header nav is the same on every page: Home and this page.
+        for (final key in [PageKey.home, PageKey.auditorPackage]) {
+          final page = builtHtml(key, lang);
+          final nav = RegExp(r'<nav class="primary"[\s\S]*?</nav>')
+              .allMatches(page)
+              .map((m) => m[0]!)
+              .join();
+          expect(
+            nav,
+            isNot(contains('href="${pathFor(PageKey.auditorPackage, lang)}"')),
+            reason: '$key',
+          );
+        }
+      });
+
+      test('links the viewer source and says the builder is private', () {
         final text = mainBlocks(html).join(' ');
-        expect(text, contains(lang == Lang.de ? 'erfunden' : 'invented'));
         expect(
           html,
           contains(
@@ -90,6 +131,26 @@ void main() {
       });
     });
   }
+
+  test('the page is in the sitemap, both languages', () {
+    final sitemap = File('$_buildDir/sitemap.xml').readAsStringSync();
+    for (final lang in Lang.values) {
+      expect(sitemap, contains(pathFor(PageKey.auditorPackage, lang)));
+    }
+  });
+
+  test('the vendored viewer is Logbuch with the no-storage patch applied', () {
+    final index = File('web/${viewerDir}index.html').readAsStringSync();
+    expect(index, contains('<title>Logbuch</title>'));
+    final patch = File('auditor_package/logbuch-no-storage.patch')
+        .readAsStringSync();
+    expect(patch, contains('noStorageOnCubealgosDe'));
+    for (final f in ['js/theme.js', 'js/ui.js', 'js/app.js']) {
+      final js = File('web/$viewerDir$f').readAsStringSync();
+      expect(js, contains('noStorageOnCubealgosDe.'), reason: f);
+      expect(js, isNot(contains('localStorage')), reason: f);
+    }
+  });
 
   test('robots.txt keeps the bare viewer page out of search results', () {
     final robots = File('$_buildDir/robots.txt').readAsStringSync();

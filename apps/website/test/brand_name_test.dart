@@ -13,7 +13,10 @@ library;
 
 import 'dart:io';
 
+import 'package:path/path.dart' as p;
+
 import 'package:test/test.dart';
+import 'package:website/src/auditor_package.dart';
 import 'package:website/src/content/site_content.dart';
 import 'package:website/src/copy/home_copy.dart';
 import 'package:website/src/routes.dart';
@@ -60,9 +63,14 @@ List<String> nameProblems(String text) {
 }
 
 /// The text files of the build (pages, sitemap, manifest, scripts, styles,
-/// SVGs): everything the name could be written in.
+/// SVGs): everything the name could be written in. Logbuch, the vendored
+/// auditor-package viewer, and the demo packages' base64 (`demos.js`) are
+/// not the site's writing: a bookkeeping viewer says "Bank" (Kasse und Bank,
+/// bank lines), and base64 holds any letters.
 Iterable<File> _textFiles() sync* {
   for (final f in Directory(_buildDir).listSync(recursive: true)) {
+    final rel = p.relative(f.path, from: _buildDir).replaceAll(r'\', '/');
+    if (isVendoredViewer(rel) || '/$rel' == demosScript) continue;
     if (f is File &&
         RegExp(r'\.(html|xml|txt|json|webmanifest|svg|css|js)$')
             .hasMatch(f.path)) {

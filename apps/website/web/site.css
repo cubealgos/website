@@ -1570,7 +1570,7 @@ code {
   background: var(--color-bg);
 }
 
-/* The auditor-package page: the intro, then the vendored viewer in a frame. */
+/* The Logbuch page: the intro, then the vendored viewer in a frame. */
 .ap-intro {
   display: grid;
   gap: var(--spacing-4);
@@ -1583,6 +1583,14 @@ code {
 
 .ap-actions {
   padding-top: var(--spacing-2);
+}
+
+/* The callout that the example company is made up: on its own card, in body
+   text, so nobody takes the demo figures for real ones. */
+.ap-fiction {
+  padding: var(--spacing-3) var(--spacing-4);
+  border-inline-start: 4px solid var(--color-accent-fill);
+  background: var(--color-card);
 }
 
 button.btn {

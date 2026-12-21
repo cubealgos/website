@@ -49,6 +49,42 @@
     return (n / 1024 / 1024).toFixed(1).replace('.', ',') + ' MiB';
   };
 
+  // ------------------------------------------------------------------ long hashes
+
+  // A transaction hash (0x...) or a SHA-256 runs past the edge of a phone. It is shown as its start and end; the title
+  // holds the whole value, and a tap (or Enter) on the button shows it in full, broken across lines.
+  const HASH = /0x[0-9a-fA-F]{20,}|\b[0-9a-fA-F]{40,}\b/g;
+  AP.shortHash = function (v) { return v.slice(0, v.startsWith('0x') ? 8 : 6) + '…' + v.slice(-6); };
+  AP.hashButton = function (v) {
+    return h('button', { type: 'button', class: 'hash', title: v, 'aria-label': v, 'aria-expanded': 'false',
+      'data-full': v, text: AP.shortHash(v) });
+  };
+  AP.toggleHash = function (btn) {
+    const open = btn.getAttribute('aria-expanded') !== 'true';
+    btn.setAttribute('aria-expanded', String(open));
+    btn.textContent = open ? btn.dataset.full : AP.shortHash(btn.dataset.full);
+  };
+  // Text with every long hash in it shortened: as a button, or (inside a link, where no button may sit) as a span
+  // with the whole value in its title.
+  // Amounts in a check's own words read like the rest of the viewer: "47.215,00 EUR" becomes "47.215,00 €", and the
+  // number never parts from its unit at a line break.
+  AP.prose = function (s) { return String(s).replace(/(\d) EUR\b/g, '$1\u00a0€'); };
+  AP.hashText = function (s, inLink) {
+    const str = AP.prose(s);
+    const frag = document.createDocumentFragment();
+    let last = 0;
+    let m;
+    HASH.lastIndex = 0;
+    while ((m = HASH.exec(str))) {
+      if (m.index > last) frag.appendChild(document.createTextNode(str.slice(last, m.index)));
+      frag.appendChild(inLink ? h('span', { class: 'hash-short', title: m[0], text: AP.shortHash(m[0]) })
+        : AP.hashButton(m[0]));
+      last = HASH.lastIndex;
+    }
+    if (last < str.length) frag.appendChild(document.createTextNode(str.slice(last)));
+    return frag;
+  };
+
   // ------------------------------------------------------------------ links and paths inside the package
 
   // Resolve a relative reference from a file inside the package; null for anything outside it.
@@ -119,7 +155,8 @@
   function inline(src, ctx) {
     const frag = document.createDocumentFragment();
     let buf = '';
-    const flush = function () { if (buf) { frag.appendChild(document.createTextNode(buf)); buf = ''; } };
+    const inLink = !!(ctx && ctx.inLink);
+    const flush = function () { if (buf) { frag.appendChild(AP.hashText(buf, inLink)); buf = ''; } };
     let i = 0;
     while (i < src.length) {
       const c = src[i];
@@ -129,7 +166,7 @@
         buf += src[i + 1]; i += 2; continue;
       }
       if (c === '`' && (m = /^(`+)([\s\S]*?[^`])\1(?!`)/.exec(rest))) {
-        flush(); frag.appendChild(h('code', { text: m[2].trim() })); i += m[0].length; continue;
+        flush(); frag.appendChild(h('code', null, AP.hashText(m[2].trim(), inLink))); i += m[0].length; continue;
       }
       if (c === '!' && (m = /^!\[([^\]]*)\]\(\s*<?([^)\s>]*)>?(?:\s+"[^"]*")?\s*\)/.exec(rest))) {
         flush(); frag.appendChild(image(m[2], m[1], ctx)); i += m[0].length; continue;
@@ -175,7 +212,8 @@
 
   function link(ref, label, ctx) {
     const path = ctx && ctx.from ? AP.resolvePath(ctx.from, ref) : null;
-    if (path && ctx.pkg.files.has(path)) return h('a', { href: AP.fileHref(ctx, path) }, inline(label, ctx));
+    const lctx = Object.assign({}, ctx, { inLink: true });
+    if (path && ctx.pkg.files.has(path)) return h('a', { href: AP.fileHref(ctx, path) }, inline(label, lctx));
     if (ref.startsWith('#') || !ref) return h('span', null, inline(label, ctx));
     // Links out of the package are shown, never followed from here.
     return h('span', { class: 'ext-link', title: 'Externer Verweis, nicht geöffnet' }, inline(label, ctx),
@@ -447,7 +485,8 @@
 
   // ------------------------------------------------------------------ other files
 
-  AP.parseCsv = function (src) {
+  AP.parseCsv = function (src, sep) {
+    sep = sep || ',';
     const rows = [];
     let row = [], field = '', q = false;
     for (let i = 0; i < src.length; i++) {
@@ -455,7 +494,7 @@
       if (q) {
         if (c === '"' && src[i + 1] === '"') { field += '"'; i++; } else if (c === '"') q = false; else field += c;
       } else if (c === '"' && field === '') q = true;
-      else if (c === ',') { row.push(field); field = ''; }
+      else if (c === sep) { row.push(field); field = ''; }
       else if (c === '\n' || c === '\r') {
         if (c === '\r' && src[i + 1] === '\n') i++;
         row.push(field); rows.push(row); row = []; field = '';
@@ -465,16 +504,24 @@
     return rows;
   };
 
+  // The books' own files separate by `;` and may open with `#` comment lines (docs/books-format.md); the documents
+  // separate by `,`. The header line decides.
   function csvTable(src) {
-    const rows = AP.parseCsv(src);
-    if (!rows.length) return h('p', { class: 'muted', text: '(leer)' });
+    const lines = src.replace(/^\uFEFF/, '').split(/\r?\n/);
+    const comments = [];
+    while (lines.length && lines[0].startsWith('#')) comments.push(lines.shift());
+    const head = lines[0] || '';
+    const sep = (head.split(';').length > head.split(',').length) ? ';' : ',';
+    const rows = AP.parseCsv(lines.join('\n'), sep).filter(function (r) { return r.length > 1 || r[0] !== ''; });
+    const notes = comments.length ? h('pre', { class: 'file-text csv-comments', text: comments.join('\n') }) : null;
+    if (!rows.length) return [notes, h('p', { class: 'muted', text: '(leer)' })];
     const LIMIT = 5000;
     const numeric = /^-?\d[\d.,]*$/;
-    return h('div', { class: 'table-wrap' }, h('table', { class: 'data-table' },
+    return h('div', { class: 'csv' }, notes, h('div', { class: 'table-wrap' }, h('table', { class: 'data-table' },
       h('thead', null, h('tr', null, rows[0].map(function (c) { return h('th', { text: c }); }))),
       h('tbody', null, rows.slice(1, LIMIT + 1).map(function (r) {
-        return h('tr', null, r.map(function (c) { return h('td', { class: numeric.test(c) ? 'num' : null, text: c }); }));
-      }))), rows.length > LIMIT + 1 ? h('p', { class: 'muted', text: (rows.length - 1 - LIMIT) + ' weitere Zeilen' }) : null);
+        return h('tr', null, r.map(function (c) { return h('td', { class: numeric.test(c) ? 'num' : null }, AP.hashText(c)); }));
+      }))), rows.length > LIMIT + 1 ? h('p', { class: 'muted', text: (rows.length - 1 - LIMIT) + ' weitere Zeilen' }) : null));
   }
 
   // The content view of one package file, chosen by its extension.

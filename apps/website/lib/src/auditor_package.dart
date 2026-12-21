@@ -26,7 +26,10 @@ const pageScript = '/auditor-package/page.js';
 
 /// The demo packages, in the order of their buttons: the file name each opens
 /// as (also its key in `AP_DEMOS`).
-const demoNames = ['demo-clean.auditpkg', 'demo-flawed.auditpkg'];
+const demoNames = [
+  'kiesel-codewerk-2025.auditpkg',
+  'kiesel-codewerk-2025-mit-befunden.auditpkg',
+];
 
 /// Whether [rel] (a path relative to the build root, `/` separated) is a file
 /// of the vendored viewer.

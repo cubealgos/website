@@ -12,7 +12,8 @@
   };
   const SECTIONS = [
     ['index', 'Index', false], ['procedure', 'Verfahrensdokumentation', false], ['books', 'Bücher', true],
-    ['data-export', 'Datenexport', false], ['vouchers', 'Belege und Kontoauszüge', false],
+    ['key-figures', 'Kennzahlen', false], ['data-export', 'Datenexport', false],
+    ['data-dictionary', 'Datenwörterbuch', false], ['vouchers', 'Belege und Kontoauszüge', false],
     ['chain', 'Chain-Nachweis', false], ['rulings', 'Entscheidungen', false], ['corrections', 'Korrekturen', false],
     ['law-checks', 'Rechtsprüfung', false], ['reproduction', 'Reproduktion', false],
   ];
@@ -154,7 +155,7 @@
   }
 
   function manifestRules(m) {
-    if (isObj(m) && m.format_version !== 1) {
+    if (isObj(m) && m.format_version !== 2) {
       throw new PackageError('Manifest', MANIFEST + ': format_version ' + JSON.stringify(m.format_version) +
         ' is not known');
     }

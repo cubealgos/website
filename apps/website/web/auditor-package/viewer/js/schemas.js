@@ -8,7 +8,7 @@ window.AP.SCHEMAS = {
   "additionalProperties": false,
   "properties": {
    "format_version": {
-    "const": 1
+    "const": 2
    },
    "results": {
     "items": {
@@ -90,7 +90,7 @@ window.AP.SCHEMAS = {
    "format_version",
    "results"
   ],
-  "title": ".auditpkg check results, format version 1 (docs/package-format.md, section 4)",
+  "title": ".auditpkg check results, format version 2 (docs/package-format.md, section 4)",
   "type": "object"
  },
  "manifest.schema.json": {
@@ -147,6 +147,9 @@ window.AP.SCHEMAS = {
     "properties": {
      "address": {
       "$ref": "#/$defs/fact"
+     },
+     "fictitious": {
+      "const": true
      },
      "legal_form": {
       "$ref": "#/$defs/fact"
@@ -234,7 +237,7 @@ window.AP.SCHEMAS = {
     "const": "auditpkg"
    },
    "format_version": {
-    "const": 1
+    "const": 2
    },
    "language": {
     "const": "de"
@@ -341,7 +344,7 @@ window.AP.SCHEMAS = {
    "checks",
    "files"
   ],
-  "title": ".auditpkg manifest, format version 1 (docs/package-format.md, section 2)",
+  "title": ".auditpkg manifest, format version 2 (docs/package-format.md, section 2)",
   "type": "object"
  }
 };

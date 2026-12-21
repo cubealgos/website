@@ -9,7 +9,8 @@ import 'package:website/src/page_meta.dart';
 import 'package:website/src/routes.dart';
 import 'package:website/src/widgets.dart';
 
-/// The auditor-package page body: a short intro, one button per demo package,
+/// The Logbuch page body: a short intro, a callout that the example company is
+/// made up, one button per demo package,
 /// a file pick (a drop works anywhere on the page) and the vendored viewer in
 /// a frame below. `page.js` hands the chosen package to the viewer; without
 /// JavaScript the viewer says it needs it.
@@ -31,6 +32,7 @@ class AuditorPage extends StatelessComponent {
           h1(classes: 'hero-h1', [t(h1Text)]),
           p(classes: 'hero-sub', [t(c.lede)]),
           p([t(c.body)]),
+          p(classes: 'ap-fiction', [t(c.fiction)]),
           p(classes: 'note', [
             t('${c.note} '),
             a(

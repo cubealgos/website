@@ -2,45 +2,99 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src blob: data:; frame-src 'none'; child-src 'none'; worker-src 'none'; connect-src 'none'; font-src 'none'; media-src 'none'; object-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src blob: data:; frame-src 'none'; child-src 'none'; worker-src 'none'; connect-src 'none'; font-src data:; media-src 'none'; object-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prüfungspaket-Viewer</title>
+<meta name="color-scheme" content="light dark">
+<title>Logbuch</title>
+<link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="viewer.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="charts/charts.css">
+<script src="js/theme.js"></script>
 <script src="js/zip.js" defer></script>
 <script src="js/schemas.js" defer></script>
 <script src="js/verify.js" defer></script>
 <script src="js/render.js" defer></script>
+<script src="js/books.js" defer></script>
+<script src="js/laws.js" defer></script>
+<script src="js/ui.js" defer></script>
+<script src="charts/data.js" defer></script>
+<script src="charts/runtime.js" defer></script>
+<script src="charts/charts.js" defer></script>
+<script src="js/charts-bridge.js" defer></script>
+<script src="js/view-overview.js" defer></script>
+<script src="js/view-analytics.js" defer></script>
+<script src="js/view-findings.js" defer></script>
+<script src="js/view-books.js" defer></script>
+<script src="js/view-documents.js" defer></script>
+<script src="js/view-integrity.js" defer></script>
+<script src="js/palette.js" defer></script>
 <script src="js/app.js" defer></script>
 </head>
 <body data-state="boot">
+<a class="skip-link" href="#content">Zum Inhalt springen</a>
 <header class="bar">
-  <a class="brand" href="#/overview"><span class="brand-mark" aria-hidden="true"></span>Prüfungspaket-Viewer</a>
-  <span id="package-name" class="mono muted"></span>
-  <span class="local-note">Läuft nur in diesem Browser · nichts wird hochgeladen</span>
-  <button type="button" class="button" data-pick>Paket öffnen</button>
+  <button type="button" class="icon-btn menu-button" id="menu-button" aria-controls="nav" aria-expanded="false"
+    aria-label="Navigation öffnen"><span class="menu-icon" aria-hidden="true"></span></button>
+  <a class="brand" href="#/overview" aria-label="Logbuch, Überblick"><svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M0 0H45.255L64 18.745V64H18.745L0 45.255Z M14 14H39.46L50 24.54V50H24.54L14 39.46Z"/></svg><span class="brand-text">Logbuch</span></a>
+  <div class="bar-context">
+    <span id="company-name" class="bar-company"></span>
+    <span id="package-name" class="mono bar-file"></span>
+  </div>
+  <label class="year-switch" for="year-select"><span class="year-label">Jahr</span>
+    <select id="year-select" aria-label="Geschäftsjahr"></select></label>
+  <a id="verify-badge" class="verify-badge" href="#/integrity"></a>
+  <button type="button" class="search-trigger" id="search-trigger" aria-haspopup="dialog" aria-controls="palette"
+    aria-label="Im Paket suchen"><span class="search-icon" aria-hidden="true"></span><span class="search-trigger-label">Suchen</span><kbd class="kbd" id="search-kbd">Strg K</kbd></button>
+  <button type="button" class="icon-btn" id="theme-button" aria-label="Darstellung: System" title="Darstellung: System"></button>
+  <button type="button" class="btn btn-quiet bar-close" id="close-button" aria-label="Paket schließen" title="Paket schließen"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="bar-close-long">Paket schließen</span><span class="bar-close-short">Schließen</span></button>
+  <button type="button" class="btn btn-primary bar-open" data-pick><span class="bar-open-long">Paket öffnen</span><span class="bar-open-short">Öffnen</span></button>
   <input type="file" id="file-input" accept=".auditpkg,application/zip" hidden>
 </header>
 
 <main id="landing" class="landing">
-  <div class="drop card">
-    <p class="eyebrow">.auditpkg</p>
-    <h1>Prüfungspaket öffnen</h1>
+  <section class="drop" aria-labelledby="landing-title">
+    <p class="eyebrow">Logbuch</p>
+    <h1 id="landing-title">Prüfungspaket öffnen</h1>
     <p class="lead">Datei hierher ziehen oder auswählen. Das Paket wird in diesem Browser entpackt und gegen sein
       Manifest geprüft. Keine Datei verlässt den Rechner, und kein Inhalt des Pakets wird ausgeführt.</p>
-    <button type="button" class="button button-large" data-pick>Datei auswählen</button>
+    <div class="drop-actions">
+      <button type="button" class="btn btn-primary btn-large" id="landing-pick" data-pick><span>Datei auswählen</span></button>
+      <span class="drop-hint">oder die Datei auf dieses Fenster ziehen</span>
+    </div>
+    <div class="progress" id="progress" hidden><div class="progress-bar" id="progress-bar"></div></div>
     <p id="status" class="status" role="status" aria-live="polite"></p>
-    <noscript><p>Der Viewer braucht JavaScript.</p></noscript>
-  </div>
+    <noscript><p>Logbuch braucht JavaScript.</p></noscript>
+  </section>
   <div id="refusal"></div>
+  <ul class="promises" aria-label="Was Logbuch zusagt">
+    <li><strong>Lokal</strong><span>Nichts wird hochgeladen; die Seite stellt nach dem Laden keine Anfrage mehr.</span></li>
+    <li><strong>Geprüft</strong><span>Jede Datei wird vor der Anzeige mit ihrem SHA-256 im Manifest verglichen.</span></li>
+    <li><strong>Nur angezeigt</strong><span>HTML und Code aus dem Paket werden angezeigt, nie ausgeführt.</span></li>
+  </ul>
 </main>
 
 <div id="app" class="app">
-  <nav id="nav" class="nav" aria-label="Paketinhalt"></nav>
-  <main id="content" class="content"></main>
+  <nav id="nav" class="nav" aria-label="Bereiche"></nav>
+  <div class="nav-backdrop" id="nav-backdrop" aria-hidden="true"></div>
+  <div class="main-col">
+    <nav class="crumbs" id="crumbs" aria-label="Pfad"></nav>
+    <main id="content" class="content" tabindex="-1"></main>
+  </div>
 </div>
 
+<div class="palette-backdrop" id="palette-backdrop" hidden></div>
+<div class="palette" id="palette" role="dialog" aria-modal="true" aria-label="Suche im Paket" hidden>
+  <div class="palette-input"><span class="search-icon" aria-hidden="true"></span><input id="palette-input" type="text" role="combobox" aria-expanded="true"
+    aria-controls="palette-list" aria-autocomplete="list" placeholder="Abschnitte, Buchungen, Belege, Befunde, Konten …"
+    autocomplete="off" spellcheck="false"><kbd class="kbd">Esc</kbd></div>
+  <ul id="palette-list" class="palette-list" role="listbox" aria-label="Treffer"></ul>
+  <p class="palette-foot"><span><kbd class="kbd">↑</kbd> <kbd class="kbd">↓</kbd> wählen</span><span><kbd class="kbd">↵</kbd> öffnen</span><span><kbd class="kbd">Esc</kbd> schließen</span></p>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
 <div class="drop-overlay" aria-hidden="true"><p>Paket hier ablegen</p></div>
 </body>
 </html>
