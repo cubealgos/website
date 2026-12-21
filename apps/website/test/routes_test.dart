@@ -31,8 +31,8 @@ void main() {
         '/en/',
         '/kontakt/',
         '/en/contact/',
-        '/pruefungspaket/',
-        '/en/auditor-package/',
+        '/logbuch/',
+        '/en/logbuch/',
         '/blog/',
         '/en/blog/',
         '/impressum/',
@@ -125,6 +125,8 @@ void main() {
       '/arbeiten/',
       '/en/work/',
       '/arbeiten/an-old-work/',
+      '/pruefungspaket/',
+      '/en/auditor-package/',
     ]) {
       expect(resolve(gone, content: content), isNull, reason: gone);
     }

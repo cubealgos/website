@@ -64,10 +64,7 @@ const siteOrigin = 'https://cubealgos.de';
 const Map<PageKey, Map<Lang, String>> paths = {
   PageKey.home: {Lang.de: '/', Lang.en: '/en/'},
   PageKey.contact: {Lang.de: '/kontakt/', Lang.en: '/en/contact/'},
-  PageKey.auditorPackage: {
-    Lang.de: '/pruefungspaket/',
-    Lang.en: '/en/auditor-package/',
-  },
+  PageKey.auditorPackage: {Lang.de: '/logbuch/', Lang.en: '/en/logbuch/'},
   PageKey.blog: {Lang.de: '/blog/', Lang.en: '/en/blog/'},
   PageKey.impressum: {Lang.de: '/impressum/', Lang.en: '/en/impressum/'},
   PageKey.datenschutz: {Lang.de: '/datenschutz/', Lang.en: '/en/datenschutz/'},

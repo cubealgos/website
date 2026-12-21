@@ -148,12 +148,36 @@ void main() {
       expect(_rules(dir), ['sitemap']);
     });
 
+    test('an old Logbuch address leads to the Logbuch page (#22)', () {
+      final de = movedPages.first;
+      final dir = site({
+        'logbuch/index.html': _page(lang: 'de'),
+        de.file: redirectHtml(de),
+        'sitemap.xml': _sitemap.replaceFirst(
+          '</urlset>',
+          '<url><loc>https://cubealgos.de/en/</loc></url>'
+              '<url><loc>https://cubealgos.de/logbuch/</loc></url></urlset>',
+        ),
+      });
+      expect(checkSite(dir), isEmpty);
+      final toHome = redirectHtml(de).replaceFirst(
+        '<link href="https://cubealgos.de/logbuch/" rel="canonical"/>',
+        '<link href="https://cubealgos.de/" rel="canonical"/>',
+      );
+      expect(_rules(site({de.file: toHome})), contains('canonical'));
+    });
+
     test('with the content, a retired page that is not built fails', () {
       final problems = [
         for (final f in checkSite(_site({}), content: SiteContent()))
           if (f.rule == 'redirect') f.page,
       ];
-      expect(problems, [de.file, en.file, for (final r in movedPosts) r.file]);
+      expect(problems, [
+        de.file,
+        en.file,
+        for (final r in movedPages) r.file,
+        for (final r in movedPosts) r.file,
+      ]);
     });
   });
 

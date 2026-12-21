@@ -123,6 +123,58 @@ void main() {
     }
   });
 
+  group('the old addresses of the Logbuch page (#22)', () {
+    test('there is one per language, to the Logbuch page of that language', () {
+      expect(
+        [for (final r in movedPages) r.path],
+        ['/pruefungspaket/', '/en/auditor-package/'],
+      );
+      expect(
+        [for (final r in movedPages) r.target],
+        ['/logbuch/', '/en/logbuch/'],
+      );
+    });
+
+    for (final r in movedPages) {
+      test('${r.path}: a refresh, the Logbuch page as canonical, noindex', () {
+        final html = read(r.path);
+        expect(html, contains('<html lang="${r.lang.code}">'));
+        expect(
+          html,
+          contains('<meta http-equiv="refresh" content="0; url=${r.target}"/>'),
+        );
+        expect(
+          html,
+          contains('<link href="$siteOrigin${r.target}" rel="canonical"/>'),
+        );
+        expect(html, contains('<meta name="robots" content="noindex"/>'));
+        expect(html, isNot(contains('rel="alternate"')));
+        expect(html, contains('<a href="${r.target}">'));
+        expect(html, contains('Logbuch'));
+        expect(html, isNot(contains('<script')));
+        expect(html, isNot(contains('<style')));
+        expect(html, isNot(contains(' style=')));
+      });
+    }
+
+    test('no page links an old address; the sitemap lists only the new', () {
+      final sitemap = File('$_buildDir/sitemap.xml').readAsStringSync();
+      for (final r in movedPages) {
+        expect(sitemap, isNot(contains('<loc>$siteOrigin${r.path}</loc>')));
+        expect(sitemap, contains('<loc>$siteOrigin${r.target}</loc>'));
+        for (final f in Directory(_buildDir).listSync(recursive: true)) {
+          if (f is File && f.path.endsWith('.html')) {
+            expect(
+              f.readAsStringSync(),
+              isNot(contains('href="${r.path}"')),
+              reason: '${f.path} links ${r.path}',
+            );
+          }
+        }
+      }
+    });
+  });
+
   group('the posts that moved to the blog', () {
     test('their old pages are built, one per language', () {
       expect(

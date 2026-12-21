@@ -75,7 +75,8 @@ language switch, hreflang alternates and canonical URLs all derive from it.
 | One post, in the language it is written in | `/blog/<slug>/` | `/en/blog/<slug>/` |
 | About (retired: a redirect page to Home, see `docs/redirects.md`) | `/ueber/` | `/en/about/` |
 | Contact | `/kontakt/` | `/en/contact/` |
-| Auditor package (the demo viewer) | `/pruefungspaket/` | `/en/auditor-package/` |
+| Logbuch (the demo viewer) | `/logbuch/` | `/en/logbuch/` |
+| Logbuch's old addresses (retired: redirect pages to Logbuch, see `docs/redirects.md`) | `/pruefungspaket/` | `/en/auditor-package/` |
 | Impressum | `/impressum/` | `/en/impressum/` |
 | Datenschutz | `/datenschutz/` | `/en/datenschutz/` |
 | 404 | `/404.html` | `/en/404.html` |

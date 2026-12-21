@@ -30,9 +30,17 @@ void main() {
     expect(result.exitCode, 0, reason: '${result.stdout}\n${result.stderr}');
   });
 
-  test('the page is /pruefungspaket/ and /en/auditor-package/', () {
-    expect(pathFor(PageKey.auditorPackage, Lang.de), '/pruefungspaket/');
-    expect(pathFor(PageKey.auditorPackage, Lang.en), '/en/auditor-package/');
+  test('the page is /logbuch/ and /en/logbuch/', () {
+    expect(pathFor(PageKey.auditorPackage, Lang.de), '/logbuch/');
+    expect(pathFor(PageKey.auditorPackage, Lang.en), '/en/logbuch/');
+  });
+
+  test('the old paths are no routes and not in the sitemap (#22)', () {
+    final sitemap = File('$_buildDir/sitemap.xml').readAsStringSync();
+    for (final old in ['/pruefungspaket/', '/en/auditor-package/']) {
+      expect(resolve(old), isNull, reason: old);
+      expect(sitemap, isNot(contains(old)), reason: old);
+    }
   });
 
   for (final lang in Lang.values) {

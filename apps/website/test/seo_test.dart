@@ -79,14 +79,16 @@ void main() {
     // two languages: no post and no blog index, the posts are on the blog.
     expect('<url>'.allMatches(xml).length, 10);
     expect(xml, isNot(contains('404')));
-    // About folded into Home and Works is gone: their old URLs are redirect
-    // pages, no destinations.
+    // About folded into Home and Works is gone, the Logbuch page moved (#22):
+    // their old URLs are redirect pages, no destinations.
     for (final retired in [
       '/blog/',
       '/ueber/',
       '/en/about/',
       '/arbeiten/',
       '/en/work/',
+      '/pruefungspaket/',
+      '/en/auditor-package/',
     ]) {
       expect(xml, isNot(contains(retired)), reason: retired);
     }

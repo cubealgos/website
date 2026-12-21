@@ -119,7 +119,7 @@ void main() {
     // A path or a file type is no copy.
     expect(
       retiredIn(
-        '<a href="/en/auditor-package/">Logbuch</a> '
+        '<a href="/en/logbuch/">Logbuch</a> '
         '<input type="file" accept=".auditpkg,application/zip"> '
         '<p>Oder ziehen Sie eine Logbuch-Datei auf die Seite.</p>',
       ),
