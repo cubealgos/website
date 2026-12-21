@@ -40,9 +40,12 @@ function walk(dir) {
 // Every built HTML page, as a URL path: `a/index.html` is `/a/`, the flat 404
 // pages keep their file name (they are served with status 200 here).
 // The redirect pages of the retired URLs (`<meta http-equiv="refresh">`) are
-// left out: a browser never stays on them, so there is no page to audit.
+// left out: a browser never stays on them, so there is no page to audit. The
+// vendored auditor-package viewer is no page of this site either: it is
+// audited where the auditor-package page frames it.
 const pages = walk(root)
   .filter((f) => f.endsWith('.html'))
+  .filter((f) => !relative(root, f).split(sep).join('/').startsWith('auditor-package/viewer/'))
   .filter((f) => !/http-equiv="refresh"/i.test(readFileSync(f, 'utf8')))
   .map((f) => '/' + relative(root, f).split(sep).join('/'))
   .map((u) => u.replace(/index\.html$/, ''))

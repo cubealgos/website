@@ -55,6 +55,24 @@ const Map<PageKey, Map<Lang, PageMeta>> pageMeta = {
       h1: 'Schreiben Sie uns.',
     ),
   },
+  PageKey.auditorPackage: {
+    Lang.en: (
+      title: 'Logbuch, the auditor package viewer | Cube Algos',
+      description:
+          'Open an auditor package in your browser with Logbuch: two examples '
+          'from an invented company, or your own .auditpkg file. Nothing is '
+          'uploaded.',
+      h1: 'Logbuch: look inside an auditor package.',
+    ),
+    Lang.de: (
+      title: 'Logbuch, der Prüfungspaket-Viewer | Cube Algos',
+      description:
+          'Ein Prüfungspaket mit Logbuch im Browser öffnen: zwei Beispiele '
+          'einer erfundenen Firma oder Ihre eigene .auditpkg-Datei. Nichts '
+          'wird hochgeladen.',
+      h1: 'Logbuch: ein Prüfungspaket von innen ansehen.',
+    ),
+  },
   PageKey.blog: {
     Lang.en: (
       title: 'Blog | Cube Algos',
@@ -187,6 +205,7 @@ PageMeta metaFor(
       );
     case PageKey.home ||
         PageKey.contact ||
+        PageKey.auditorPackage ||
         PageKey.blog ||
         PageKey.impressum ||
         PageKey.datenschutz ||

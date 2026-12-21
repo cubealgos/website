@@ -31,6 +31,8 @@ void main() {
         '/en/',
         '/kontakt/',
         '/en/contact/',
+        '/pruefungspaket/',
+        '/en/auditor-package/',
         '/blog/',
         '/en/blog/',
         '/impressum/',
@@ -53,6 +55,7 @@ void main() {
     expect(keys, {
       PageKey.home,
       PageKey.contact,
+      PageKey.auditorPackage,
       PageKey.impressum,
       PageKey.datenschutz,
       PageKey.notFound,
@@ -69,8 +72,8 @@ void main() {
       expect(back?.key, r.key);
       expect(back?.slug, r.slug);
     }
-    // 10 fixed + 2 blog indexes + 3 posts.
-    expect(routes, hasLength(10 + 2 + 3));
+    // 12 fixed + 2 blog indexes + 3 posts.
+    expect(routes, hasLength(12 + 2 + 3));
   });
 
   test('the language switch leads to the equivalent page, both ways', () {

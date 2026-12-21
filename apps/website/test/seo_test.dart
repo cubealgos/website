@@ -89,9 +89,9 @@ void main() {
 
   test('the sitemap lists the shipped pages with alternates and no 404', () {
     final xml = sitemapXml(shippedContent);
-    // Home, Contact, Impressum and Datenschutz in two languages: no post and
-    // no blog index, the posts are on the blog.
-    expect('<url>'.allMatches(xml).length, 8);
+    // Home, Contact, the auditor-package page, Impressum and Datenschutz in
+    // two languages: no post and no blog index, the posts are on the blog.
+    expect('<url>'.allMatches(xml).length, 10);
     expect(xml, isNot(contains('404')));
     // About folded into Home and Works is gone: their old URLs are redirect
     // pages, no destinations.
@@ -126,8 +126,8 @@ void main() {
   test('the sitemap of a site with several posts lists them all', () {
     final content = fixtureContent();
     final xml = sitemapXml(content);
-    // 4 fixed pages x 2, 2 blog indexes, 3 posts.
-    expect('<url>'.allMatches(xml).length, 8 + 2 + 3);
+    // 5 fixed pages x 2, 2 blog indexes, 3 posts.
+    expect('<url>'.allMatches(xml).length, 10 + 2 + 3);
     for (final r in routesFor(content)) {
       if (r.key == PageKey.notFound) continue;
       expect(xml, contains('<loc>${r.url}</loc>'));

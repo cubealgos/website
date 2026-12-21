@@ -11,6 +11,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
+import 'package:website/src/auditor_package.dart';
 import 'package:website/src/content/site_content.dart';
 import 'package:website/src/icons.dart';
 import 'package:website/src/outbound.dart';
@@ -68,6 +69,7 @@ void main() {
     final expected = [
       for (final r in routes) _fileFor(r.path),
       for (final r in retiredPages) '/${r.file}',
+      viewerSrc,
     ]..sort();
     expect(built, expected);
   });
@@ -274,6 +276,11 @@ void main() {
         _ when revealPages.contains(route.key) => [
           contains('src="/reveal.js"'),
         ],
+        // The demo packages and the page's script (auditor_page_test).
+        PageKey.auditorPackage => [
+          contains('src="$demosScript"'),
+          contains('src="$pageScript"'),
+        ],
         _ => isEmpty,
       }, reason: path);
     }
@@ -351,7 +358,8 @@ void main() {
 
   test('no page links the founder, the studio org or anything else', () {
     // The founder's own site and profiles went with About (decision 59); Home
-    // links the organisation of wearenotabank and the footer LinkedIn.
+    // links the organisation of wearenotabank and the footer LinkedIn, the
+    // auditor-package page the source of its viewer.
     final href = RegExp('<a [^>]*href="(https://[^"]*)"');
     final external = <String>{};
     for (final route in routes) {
@@ -368,12 +376,18 @@ void main() {
       }
       if (route.key != PageKey.post) external.addAll(urls);
     }
-    expect(external, {wearenotabankOrgUrl, linkedinCompanyUrl});
+    expect(external, {
+      wearenotabankOrgUrl,
+      linkedinCompanyUrl,
+      auditorViewerSourceUrl,
+    });
     for (final f in Directory(_buildDir).listSync(recursive: true)) {
       if (f is File && f.path.endsWith('.html')) {
         final html = f.readAsStringSync();
         // Links only: the Datenschutz still names kevinscheeren.de as an
         // example of a linked site.
+        // The one link into cubealgos on GitHub is the viewer's source.
+        final rest = html.replaceAll('href="$auditorViewerSourceUrl"', '');
         for (final gone in [
           'https://kevinscheeren.de',
           'https://github.com/kevinscheeren',
@@ -381,7 +395,7 @@ void main() {
           'https://github.com/cubealgos',
         ]) {
           expect(
-            html,
+            rest,
             isNot(contains('href="$gone')),
             reason: '${f.path}: $gone',
           );
