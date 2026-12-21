@@ -16,26 +16,17 @@ import 'package:website/src/widgets.dart';
 
 /// The home page body: the business card, layout B "Steckbrief". Beside the
 /// statement (eyebrow, H1, paragraph and the one button) sits the fact sheet
-/// on the ledger card: product (named state only), focus, the newest post and
-/// contact, with the company, register entry and Impressum link under it.
+/// on the ledger card: the products, focus, the newest post and contact, with
+/// the company, register entry and Impressum link under it.
 class HomePage extends StatelessComponent {
-  /// Creates the home page in [lang] showing [content]. [productNamed] is
-  /// whether the page names wearenotabank (the site's [namesProduct]).
-  const new({
-    required this.lang,
-    required this.content,
-    this.productNamed = namesProduct,
-    super.key,
-  });
+  /// Creates the home page in [lang] showing [content].
+  const new({required this.lang, required this.content, super.key});
 
   /// The page's language.
   final Lang lang;
 
   /// The posts of the site.
   final SiteContent content;
-
-  /// Whether the H1, the button and the Produkt row name wearenotabank.
-  final bool productNamed;
 
   @override
   Component build(BuildContext context) {
@@ -47,19 +38,17 @@ class HomePage extends StatelessComponent {
         attrs: const {'type': 'application/ld+json'},
         [
           // `<` is escaped so the JSON can never close the script element.
-          RawText(
-            jsonEncode(organizationJsonLd(productNamed: productNamed))
-                .replaceAll('<', r'\u003c'),
-          ),
+          RawText(jsonEncode(organizationJsonLd()).replaceAll('<', r'\u003c')),
         ],
       ),
     ]);
   }
 
-  /// The statement: eyebrow, H1, the paragraph that names the object, and the
-  /// action row.
+  /// The statement: eyebrow, H1, the paragraph that points to the products,
+  /// and the one button, to the contact page. Only the field is named here;
+  /// the products are in the fact sheet.
   Component _statement(HomeCopy c) {
-    final h1Copy = homeHeadline(lang, named: productNamed);
+    final h1Copy = homeHeadline(lang);
     return el('div', classes: 'b-text', [
       p(classes: 'eyebrow rise', [t(c.eyebrow)]),
       h1(
@@ -74,35 +63,17 @@ class HomePage extends StatelessComponent {
       p(
         classes: 'bc-lede rise',
         attributes: const {'data-i': '2'},
-        noHyphen(homeLede(lang, named: productNamed)),
+        noHyphen(c.lede),
       ),
       el(
         'div',
         classes: 'actions rise',
         attrs: const {'data-i': '3'},
         [
-          if (productNamed) ...[
-            div(classes: 'btn-stack', [
-              span(classes: 'btn-wrap', [
-                a(
-                  [...noHyphen(c.productButton), const _ExternalMark()],
-                  href: wearenotabankOrgUrl,
-                  classes: 'btn',
-                  attributes: const {'rel': 'noreferrer'},
-                ),
-              ]),
-              p(classes: 'btn-note', [t(c.productButtonNote)]),
-            ]),
-            a(
-              [t(c.contactLink)],
-              href: pathFor(PageKey.contact, lang),
-              classes: 'text-link',
-            ),
-          ] else
-            LinkButton(
-              label: c.contactLink,
-              href: pathFor(PageKey.contact, lang),
-            ),
+          LinkButton(
+            label: c.contactLink,
+            href: pathFor(PageKey.contact, lang),
+          ),
         ],
       ),
     ]);
@@ -122,21 +93,9 @@ class HomePage extends StatelessComponent {
           div(classes: 'ledger-mark', [RawText(stingSvg())]),
         ]),
         dl(classes: 'stack', [
-          if (productNamed)
-            // In a span: the renderer lays out an inline parent's content on
-            // one line, so no space sits between the name and the arrow
-            // (inside the link it would be underlined). The object is its own
-            // line, unlinked and outside the never-hyphenated span.
-            _row(c.productLabel, [
-              span([
-                a(
-                  [...noHyphen(c.product), const _ExternalMark()],
-                  href: wearenotabankOrgUrl,
-                  attributes: const {'rel': 'noreferrer'},
-                ),
-              ]),
-              p(classes: 'b-sheet-object', [t(c.productObject)]),
-            ]),
+          _row(c.productLabel, [
+            for (final entry in homeProducts(lang)) _product(entry),
+          ]),
           _row(c.focusLabel, [t(c.focus)]),
           if (post != null)
             _row(c.blogLabel, [
@@ -165,6 +124,30 @@ class HomePage extends StatelessComponent {
         ]),
       ],
     );
+  }
+
+  /// One product, in the same shape for each: its name as a link, then its
+  /// object and its status, each on its own line under it, unlinked. The
+  /// name is in a span: the
+  /// renderer lays out an inline parent's content on one line, so no space
+  /// sits between the name and the arrow (inside the link it would be
+  /// underlined).
+  Component _product(ProductEntry entry) {
+    final external = entry.key != ProductKey.logbuch;
+    return div(classes: 'b-sheet-product', [
+      span([
+        a(
+          [...noHyphen(entry.name), if (external) const _ExternalMark()],
+          href: switch (entry.key) {
+            ProductKey.logbuch => pathFor(PageKey.auditorPackage, lang),
+            ProductKey.volyt => volytUrl,
+          },
+          attributes: external ? const {'rel': 'noreferrer'} : null,
+        ),
+      ]),
+      p(classes: 'b-sheet-object', noHyphen(entry.object)),
+      p(classes: 'b-sheet-status', noHyphen(entry.status)),
+    ]);
   }
 
   Component _row(String label, List<Component> value) => div([

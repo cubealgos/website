@@ -39,6 +39,8 @@ final RegExp _cssUrl = RegExp(r'url\(\s*["\x27]?([^)"\x27]+)');
 /// - every page names its share card in `og:image` and `twitter:image`: the
 ///   same PNG on [origin], present in the build and
 ///   [shareCardWidth] x [shareCardHeight] pixels;
+/// - no page says Logbuch's internal file name ([internalJargon]) in its
+///   text or its attributes;
 /// - the sitemap, `robots.txt`, one feed and the 404 page exist.
 List<Finding> checkBuiltSite(Directory buildDir, String origin) {
   final findings = <Finding>[];
@@ -46,7 +48,9 @@ List<Finding> checkBuiltSite(Directory buildDir, String origin) {
     if (entity is! File) continue;
     final rel = p.relative(entity.path, from: buildDir.path);
     if (rel.endsWith('.html')) {
-      _checkPage(rel, entity.readAsStringSync(), origin, buildDir, findings);
+      final html = entity.readAsStringSync();
+      _checkPage(rel, html, origin, buildDir, findings);
+      _checkJargon(rel, html, findings);
     } else if (rel.endsWith('.css')) {
       for (final m in _cssUrl.allMatches(entity.readAsStringSync())) {
         final url = m[1]!.trim();
@@ -68,6 +72,37 @@ List<Finding> checkBuiltSite(Directory buildDir, String origin) {
   }
 
   return findings;
+}
+
+/// Logbuch's internal file name, never copy (owner, 2026-12-21): a page says
+/// what the thing is, a company's annual accounts in the browser, and calls
+/// the file "a Logbuch file" / „eine Logbuch-Datei". Matched without regard
+/// to case on the page with whitespace collapsed; a path such as
+/// `/auditor-package/` is not caught.
+const List<String> internalJargon = [
+  'Prüfungspaket',
+  'auditor package',
+  'auditpkg-Datei',
+  'auditpkg file',
+];
+
+/// The names the sites no longer carry (owner, 2026-12-21: wearenotabank is
+/// dropped from cubealgos.de, the blog included). Matched like the jargon, in
+/// links and attributes too.
+const List<String> droppedNames = ['wearenotabank'];
+
+void _checkJargon(String rel, String html, List<Finding> out) {
+  final text = html.replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
+  for (final phrase in internalJargon) {
+    if (text.contains(phrase.toLowerCase())) {
+      out.add(Finding(rel, 'says "$phrase", an internal name'));
+    }
+  }
+  for (final name in droppedNames) {
+    if (text.contains(name)) {
+      out.add(Finding(rel, 'names "$name", which the site no longer names'));
+    }
+  }
 }
 
 bool _onSite(String url) => url.startsWith('/') && !url.startsWith('//');

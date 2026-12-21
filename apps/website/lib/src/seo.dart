@@ -8,6 +8,7 @@ library;
 import 'package:website/src/content/site_content.dart';
 import 'package:website/src/legal_facts.dart';
 import 'package:website/src/outbound.dart';
+import 'package:website/src/page_meta.dart';
 import 'package:website/src/routes.dart';
 
 /// Width of a share image in pixels.
@@ -32,18 +33,16 @@ String ogLocale(Lang lang) => switch (lang) {
 /// The URL of the vendored mark, used as the organisation's logo.
 const logoUrl = '$siteOrigin/brand/logo/mark.svg';
 
-/// The brand's description in the structured data (regulatory edit E-C-4,
-/// wearenotabank `DEC-082` D3: the name never stands without its object).
-const brandDescription = 'Developer tools for EVM chains';
-
-/// The `Organization` JSON-LD of the home pages. [productNamed] is whether the
-/// site names wearenotabank: then the organisation has it as its `brand` (a
-/// product, so not `sameAs`), with its object.
-Map<String, Object> organizationJsonLd({bool productNamed = namesProduct}) => {
+/// The `Organization` JSON-LD of the home pages. Its `description` is the
+/// English meta description of Home, which names only the field (structured
+/// data is in English only). No product is its `brand`: the products are
+/// equal examples on the page, none singled out (owner, 2026-12-21).
+Map<String, Object> organizationJsonLd() => {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   'name': companyName,
   'alternateName': 'Cube Algos',
+  'description': pageMeta[PageKey.home]![Lang.en]!.description,
   'url': '$siteOrigin/',
   'logo': logoUrl,
   'email': email,
@@ -54,13 +53,6 @@ Map<String, Object> organizationJsonLd({bool productNamed = namesProduct}) => {
   },
   // The studio's own profiles, from the outbound allow-list.
   'sameAs': [linkedinCompanyUrl],
-  if (productNamed)
-    'brand': {
-      '@type': 'Brand',
-      'name': 'wearenotabank',
-      'url': wearenotabankOrgUrl,
-      'description': brandDescription,
-    },
 };
 
 /// `sitemap.xml`: every indexable page, each with its `xhtml:link`

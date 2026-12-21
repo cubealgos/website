@@ -651,7 +651,10 @@ Future<List<String>> _redirectChecks(ChromePage page, String base) async {
       path = (await page.eval('location.pathname'))! as String;
     }
     final lang = await page.eval('document.documentElement.lang');
-    final h1 = await page.eval("document.querySelector('h1')?.textContent");
+    // The renderer wraps a long H1 in the source: compare collapsed text.
+    final h1 = await page.eval(
+      r"document.querySelector('h1')?.textContent.replace(/\s+/g, ' ').trim()",
+    );
     if (path != r.target ||
         lang != r.lang.code ||
         h1 != headlineText(homeHeadline(r.lang))) {

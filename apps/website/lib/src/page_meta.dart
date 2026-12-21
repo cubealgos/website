@@ -2,75 +2,77 @@
 
 /// Title, meta description and H1 of every page.
 ///
-/// Titles and descriptions come from the brand copy (the reframe copy
-/// direction C, brand decisions 56, 58 and 59, with the regulatory edits
-/// E-C-1 to E-C-3). Home and Contact name wearenotabank; [pageMetaUnnamed]
-/// holds their wording for the state in which the site does not
-/// ([namesProduct]).
+/// Titles and descriptions come from the brand copy (brand decisions 56, 58
+/// and 59). Home's head carries the owner's line of 2026-12-21, which names
+/// only the field: no product, no product's job, no stack.
 library;
 
 import 'package:website/src/content/site_content.dart';
-import 'package:website/src/outbound.dart';
 import 'package:website/src/routes.dart';
 
 /// The head and heading text of one page in one language.
 typedef PageMeta = ({String title, String description, String h1});
 
-/// Every page's [PageMeta] per language, for the state in which the site names
-/// wearenotabank. The pages of a post take theirs from their data file
-/// ([metaFor]).
+/// Every page's [PageMeta] per language. The pages of a post take theirs from
+/// their data file ([metaFor]).
 const Map<PageKey, Map<Lang, PageMeta>> pageMeta = {
   PageKey.home: {
     Lang.en: (
-      title: 'Cube Algos UG | Software studio in Heinsberg',
+      title: 'Cube Algos UG | Fintech software studio in Heinsberg',
       description:
-          'Cube Algos makes wearenotabank: developer tools for EVM chains, '
-          'including smart contracts. The studio builds its own fintech and '
-          'EVM software with Dart and Flutter.',
-      h1: 'We build tools that connect Dart apps to EVM chains.',
+          'Cube Algos is a fintech software studio in Heinsberg. We build '
+          'software for traditional finance and for finance on the '
+          'blockchain.',
+      h1:
+          'We build software for traditional finance and for finance on the '
+          'blockchain.',
     ),
     Lang.de: (
-      title: 'Cube Algos UG | Softwarestudio in Heinsberg',
+      title: 'Cube Algos UG | Fintech-Softwarestudio in Heinsberg',
       description:
-          'Cube Algos baut wearenotabank: Entwicklerwerkzeuge für EVM-Chains, '
-          'darunter Smart Contracts. Das Studio schreibt eigene Fintech- und '
-          'EVM-Software in Dart und Flutter.',
-      h1: 'Wir bauen Werkzeuge, die Dart-Apps mit EVM-Chains verbinden.',
+          'Cube Algos ist ein Fintech-Softwarestudio aus Heinsberg. Wir '
+          'entwickeln Software für das klassische Finanzwesen und für '
+          'Finanzen auf der Blockchain.',
+      h1:
+          'Wir entwickeln Software für das klassische Finanzwesen und für '
+          'Finanzen auf der Blockchain.',
     ),
   },
   PageKey.contact: {
     Lang.en: (
       title: 'Contact | Cube Algos',
       description:
-          'Write to Cube Algos about collaboration, grants and press around '
-          'wearenotabank. Report vulnerabilities to security@cubealgos.de.',
+          'Write to Cube Algos about collaboration, integrations, grants and '
+          'press. Report vulnerabilities to security@cubealgos.de.',
       h1: 'Write to us.',
     ),
     Lang.de: (
       title: 'Kontakt | Cube Algos',
       description:
-          'Schreiben Sie Cube Algos zu Zusammenarbeit, Förderprogrammen und '
-          'Presse rund um wearenotabank. Schwachstellen melden Sie an '
+          'Schreiben Sie Cube Algos zu Zusammenarbeit, Integrationen, '
+          'Förderprogrammen und Presse. Schwachstellen melden Sie an '
           'security@cubealgos.de.',
       h1: 'Schreiben Sie uns.',
     ),
   },
   PageKey.auditorPackage: {
     Lang.en: (
-      title: 'Logbuch, the auditor package viewer | Cube Algos',
+      title: 'Logbuch: annual accounts in the browser | Cube Algos',
       description:
-          'Open an auditor package in your browser with Logbuch: two examples '
-          'from an invented company, or your own .auditpkg file. Nothing is '
+          "Logbuch opens a company's annual accounts in your browser and "
+          'traces every figure to its voucher. Try two examples from an '
+          'invented company, or a Logbuch file of your own. Nothing is '
           'uploaded.',
-      h1: 'Logbuch: look inside an auditor package.',
+      h1: 'Logbuch: follow every figure in the annual accounts to its voucher.',
     ),
     Lang.de: (
-      title: 'Logbuch, der Prüfungspaket-Viewer | Cube Algos',
+      title: 'Logbuch: Jahresabschluss im Browser | Cube Algos',
       description:
-          'Ein Prüfungspaket mit Logbuch im Browser öffnen: zwei Beispiele '
-          'einer erfundenen Firma oder Ihre eigene .auditpkg-Datei. Nichts '
+          'Logbuch öffnet den Jahresabschluss einer Firma im Browser und '
+          'führt jede Zahl auf ihren Beleg zurück. Probieren Sie zwei '
+          'erfundene Beispiele aus oder Ihre eigene Logbuch-Datei. Nichts '
           'wird hochgeladen.',
-      h1: 'Logbuch: ein Prüfungspaket von innen ansehen.',
+      h1: 'Logbuch: jede Zahl im Abschluss bis zu ihrem Beleg verfolgen.',
     ),
   },
   PageKey.blog: {
@@ -136,65 +138,15 @@ const Map<PageKey, Map<Lang, PageMeta>> pageMeta = {
   },
 };
 
-/// The wording of the pages that name wearenotabank when the site does not
-/// ([namesProduct] is false): Home carries the fallback H1 and a description
-/// built from it and the fallback subline (copy section 3.5), Contact the
-/// description of the live copy v3. Title and H1 of the other pages are the
-/// same in both states.
-const Map<PageKey, Map<Lang, PageMeta>> pageMetaUnnamed = {
-  PageKey.home: {
-    Lang.en: (
-      title: 'Cube Algos UG | Software studio in Heinsberg',
-      description:
-          'We build our own software for EVM chains: smart contracts, SDKs '
-          'and libraries, with a focus on Dart, from a studio in Heinsberg.',
-      h1: 'We build our own software for EVM chains.',
-    ),
-    Lang.de: (
-      title: 'Cube Algos UG | Softwarestudio in Heinsberg',
-      description:
-          'Wir bauen eigene Software für EVM-Chains: Smart Contracts, SDKs '
-          'und Bibliotheken, mit Schwerpunkt auf Dart, aus einem Studio in '
-          'Heinsberg.',
-      h1: 'Wir bauen eigene Software für EVM-Chains.',
-    ),
-  },
-  PageKey.contact: {
-    Lang.en: (
-      title: 'Contact | Cube Algos',
-      description:
-          'Write to Cube Algos at hello@cubealgos.de about collaborations, '
-          'integrations, grants or press. Report vulnerabilities to '
-          'security@cubealgos.de.',
-      h1: 'Write to us.',
-    ),
-    Lang.de: (
-      title: 'Kontakt | Cube Algos',
-      description:
-          'Schreiben Sie Cube Algos an hello@cubealgos.de, zu '
-          'Zusammenarbeit, Integrationen, Förderprogrammen und Presse. '
-          'Schwachstellen bitte an security@cubealgos.de.',
-      h1: 'Schreiben Sie uns.',
-    ),
-  },
-};
-
 /// The suffix of the title of a post.
 const siteTitleSuffix = ' | Cube Algos';
 
-/// The head and heading text of [key] in [lang], a page without a slug, for the
-/// state in which the site [named] wearenotabank or not.
-PageMeta fixedMeta(PageKey key, Lang lang, {bool named = namesProduct}) =>
-    (named ? null : pageMetaUnnamed[key]?[lang]) ?? pageMeta[key]![lang]!;
+/// The head and heading text of [key] in [lang], a page without a slug.
+PageMeta fixedMeta(PageKey key, Lang lang) => pageMeta[key]![lang]!;
 
 /// The head and heading text of [route]: the fixed table for the fixed pages,
-/// the data file for a post. [named] is whether the site names
-/// wearenotabank.
-PageMeta metaFor(
-  Route route,
-  SiteContent content, {
-  bool named = namesProduct,
-}) {
+/// the data file for a post.
+PageMeta metaFor(Route route, SiteContent content) {
   switch (route.key) {
     case PageKey.post:
       final post = content.postBySlug(route.lang, route.slug!)!;
@@ -210,6 +162,6 @@ PageMeta metaFor(
         PageKey.impressum ||
         PageKey.datenschutz ||
         PageKey.notFound:
-      return fixedMeta(route.key, route.lang, named: named);
+      return fixedMeta(route.key, route.lang);
   }
 }

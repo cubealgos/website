@@ -131,6 +131,37 @@ void main() {
     );
   });
 
+  test("Logbuch's internal file name fails, a path does not", () {
+    String body(String text) =>
+        '<html><head>$_card</head><body>$text</body></html>';
+    final found = problems({
+      'a/index.html': body(
+        '<title>Logbuch: look inside an auditor\n  package</title>'
+        '<img alt="Ein PRÜFUNGSPAKET" src="/a.png"/>'
+        '<a href="https://github.com/WeAreNotABank">x</a>',
+      ),
+      'b/index.html': body(
+        '<a href="https://cubealgos.de/en/auditor-package/">Logbuch</a>'
+        '<p>Eine Logbuch-Datei öffnet den Jahresabschluss.</p>',
+      ),
+    });
+    expect(
+      found,
+      contains('a/index.html: says "auditor package", an internal name'),
+    );
+    expect(
+      found,
+      contains('a/index.html: says "Prüfungspaket", an internal name'),
+    );
+    expect(
+      found,
+      contains(
+        'a/index.html: names "wearenotabank", which the site no longer names',
+      ),
+    );
+    expect(found.where((f) => f.startsWith('b/')), isEmpty);
+  });
+
   test('a missing crawler file or 404 page is named', () {
     expect(problems({'sitemap.xml': null, '404.html': null}), [
       'sitemap.xml: is missing from the build',

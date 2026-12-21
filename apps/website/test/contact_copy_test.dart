@@ -101,14 +101,35 @@ void main() {
         );
       });
 
-      test('the topics name wearenotabank and the SEO line carries it', () {
+      test('no topic and no head names wearenotabank', () {
+        // The site no longer names it (owner, 2026-12-21): the integrations
+        // topic speaks of the studio's open-source projects.
         final text = mainBlocks(html).join('\n');
-        expect(text, contains('wearenotabank'));
+        expect(text, isNot(contains('notabank')));
+        expect(html, isNot(contains('notabank')));
         expect(
           pageMeta[PageKey.contact]![lang]!.description,
-          contains('wearenotabank'),
+          isNot(contains('notabank')),
         );
-        // Integrations point to the repositories of the product, in public.
+        expect(
+          contactCopy[lang]!.topics[1].text,
+          contains(
+            lang == Lang.de
+                ? 'eines unserer Open-Source-Projekte'
+                : 'one of our open-source projects',
+          ),
+        );
+        // Collaboration names both fields, in the same form.
+        expect(
+          contactCopy[lang]!.topics.first.text,
+          contains(
+            lang == Lang.de
+                ? 'im klassischen Finanzwesen oder bei Finanzen auf der '
+                      'Blockchain'
+                : 'in traditional finance or in finance on the blockchain',
+          ),
+        );
+        // The four topics, in this order.
         expect(
           contactCopy[lang]!.topics.map((t) => t.lead).toList(),
           lang == Lang.de

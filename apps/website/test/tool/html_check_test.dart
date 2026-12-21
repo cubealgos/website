@@ -309,6 +309,7 @@ void main() {
       for (final url in [
         'https://github.com/other',
         'https://github.com/cubealgos',
+        'https://github.com/wearenotabank',
         'https://github.com/wearenotabank/viem_dart',
         'https://github.com/cubealgos/website',
         'https://www.linkedin.com/in/someone',
@@ -323,13 +324,13 @@ void main() {
     });
     test('fail for an allow-listed URL with a query, fragment or http', () {
       for (final url in [
-        '$wearenotabankOrgUrl?ref=site',
-        '$wearenotabankOrgUrl#top',
+        '$volytUrl?ref=site',
+        '$volytUrl#top',
         '$linkedinCompanyUrl?trk=site',
         '$linkedinCompanyUrl#top',
         'http://www.linkedin.com/company/cubealgos/',
-        'http://github.com/wearenotabank',
-        wearenotabankOrgUrl.replaceFirst('https://', '//'),
+        'http://volyt.de/',
+        volytUrl.replaceFirst('https://', '//'),
       ]) {
         final dir = _site({'index.html': _page(body: '<a href="$url">x</a>')});
         expect(_rules(dir), ['foreign-host'], reason: url);
@@ -337,17 +338,17 @@ void main() {
     });
     test('fail for an allow-listed URL used as anything but a link', () {
       for (final body in [
-        '<img src="$wearenotabankOrgUrl" alt="x"/>',
-        '<script src="$wearenotabankOrgUrl"></script>',
+        '<img src="$volytUrl" alt="x"/>',
+        '<script src="$volytUrl"></script>',
         '<form action="$linkedinCompanyUrl"></form>',
         '<iframe src="$linkedinCompanyUrl"></iframe>',
         '<script src="$linkedinCompanyUrl"></script>',
-        '<a href="/" src="$wearenotabankOrgUrl">x</a>',
+        '<a href="/" src="$volytUrl">x</a>',
       ]) {
         final dir = _site({'index.html': _page(body: body)});
         expect(_rules(dir), ['foreign-host'], reason: body);
       }
-      final dir = _site({'a.css': '@font-face{src:url($wearenotabankOrgUrl)}'});
+      final dir = _site({'a.css': '@font-face{src:url($volytUrl)}'});
       expect(_rules(dir), ['third-party']);
     });
     test('fail for another host', () {

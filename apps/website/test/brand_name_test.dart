@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The constraints of wearenotabank `DEC-082` (D1 to D10) that a built site can
-// break, as tests over the built output and over the scans themselves:
-//  * D2: the name is one lower-case word, `wearenotabank`; an emphasis covers
-//    the whole word; "bank" is never set apart.
-//  * D3: the name never meets a reader alone: the meta description and the
-//    first paragraph of Home carry a business-object word.
-//  * D5, D6, D8: no banking vocabulary, no comparison with banks, no currency
-//    imagery (the regulated-language test covers the words of the pages).
+// The site no longer names wearenotabank (owner, 2026-12-21: "yes drop it
+// from there too"), and its products include a money app before its launch
+// (Volyt). As tests over the built output and over the scans themselves:
+//  * No file of the build writes the name, in any spelling, or "bank" at all.
+//  * The head and the statement of Home carry the business object.
+//  * No banking vocabulary, no comparison with banks, no currency imagery
+//    (the regulated-language test covers the words of the pages). These
+//    began as wearenotabank `DEC-082` D5, D6 and D8; they stay for Volyt.
 @Timeout(Duration(minutes: 5))
 library;
 
@@ -33,31 +33,19 @@ final _name = RegExp(
   caseSensitive: false,
 );
 
-/// The ways [text] writes the name that D2 does not allow: any spelling but
-/// `wearenotabank` in one piece, the name glued to letters or digits, and any
-/// "bank" that is not the end of `wearenotabank` (split by a tag, in capitals,
-/// or on its own).
+/// Every way [text] writes the name, in any spelling, and every "bank" in it
+/// (on its own, in capitals, or as part of the name).
 List<String> nameProblems(String text) {
   final problems = <String>[];
   for (final m in _name.allMatches(text)) {
-    if (m[0] != 'wearenotabank') problems.add('spelled "${m[0]}"');
-    final before = m.start == 0 ? '' : text[m.start - 1];
-    final after = m.end == text.length ? '' : text[m.end];
-    if (RegExp('[A-Za-z0-9]').hasMatch(before) ||
-        RegExp('[A-Za-z0-9]').hasMatch(after)) {
-      problems.add('glued to a letter: "$before${m[0]}$after"');
-    }
+    problems.add('names it: "${m[0]}"');
   }
   for (final m in RegExp('bank', caseSensitive: false).allMatches(text)) {
-    final from = m.start - 'wearenota'.length;
-    final whole = from >= 0 && text.substring(from, m.end) == 'wearenotabank';
-    if (!whole) {
-      final around = text.substring(
-        (m.start - 12).clamp(0, text.length),
-        (m.end + 4).clamp(0, text.length),
-      );
-      problems.add('"bank" set apart: "$around"');
-    }
+    final around = text.substring(
+      (m.start - 12).clamp(0, text.length),
+      (m.end + 4).clamp(0, text.length),
+    );
+    problems.add('"bank": "$around"');
   }
   return problems;
 }
@@ -102,38 +90,35 @@ void main() {
       'wearenot<span>abank</span>',
       'a Bank',
       'bank',
+      'wearenotabank',
+      'href="https://github.com/wearenotabank"',
+      '"name":"wearenotabank"',
     ]) {
       expect(nameProblems(bad), isNotEmpty, reason: bad);
     }
     for (final good in [
-      'wearenotabank',
-      'Cube Algos ist das Studio hinter <span class="mark">wearenotabank</span>.',
-      'href="https://github.com/wearenotabank"',
-      '"name":"wearenotabank"',
-      'Cube Algos is the studio behind wearenotabank.',
       'no name at all',
+      'Cube Algos is a fintech software studio in Heinsberg.',
     ]) {
       expect(nameProblems(good), isEmpty, reason: good);
     }
   });
 
-  test('D2: no file of the build writes the name any other way', () {
+  test('no file of the build names wearenotabank or says "bank"', () {
     final hits = <String>[];
-    var named = 0;
+    var scanned = 0;
     for (final f in _textFiles()) {
-      final text = f.readAsStringSync();
-      if (text.contains('wearenotabank')) named++;
-      for (final problem in nameProblems(text)) {
+      scanned++;
+      for (final problem in nameProblems(f.readAsStringSync())) {
         hits.add('${f.path}: $problem');
       }
     }
     expect(hits, isEmpty);
-    // The scan saw the name: Home and Contact in both languages, the sitemap
-    // does not carry it.
-    expect(named, greaterThanOrEqualTo(4));
+    // The scan saw the pages, the sitemap and the styles.
+    expect(scanned, greaterThanOrEqualTo(12));
   });
 
-  test('D2: an emphasis covers the whole word, and only that', () {
+  test('the H1 marks one word, its mark', () {
     for (final lang in Lang.values) {
       final html = builtHtml(PageKey.home, lang);
       final marks = [
@@ -143,32 +128,19 @@ void main() {
         ).allMatches(html))
           m[1],
       ];
-      // The H1 marks the Dart apps; a mark that touched the name would have
-      // to cover the whole word.
       expect(marks, [homeCopy[lang]!.h1.mark], reason: lang.code);
-      for (final mark in marks) {
-        expect(
-          mark == 'wearenotabank' ||
-              !mark!.toLowerCase().contains(RegExp('bank|notab')),
-          isTrue,
-          reason: '${lang.code}: "$mark"',
-        );
-      }
     }
-    // No element wraps a part of the word either: the scan of every file
-    // above reports a name split by a tag as a spelling or a loose "bank".
   });
 
   test('the no-hyphen scan finds a word that is not wrapped', () {
     const ok =
-        '<p>Von <span class="nohy">wearenotabank</span> und '
-        '<span class="mark nohy">wearenotabank</span>.</p>';
+        '<p>Von <span class="nohy">Kevin Scheeren</span> und '
+        '<span class="mark nohy">Kevin Scheeren</span>.</p>';
     expect(unwrappedTerms(ok), isEmpty);
     for (final bad in [
-      '<p>Von wearenotabank.</p>',
       '<p>Kevin Scheeren gründete es.</p>',
-      '<p><span>wearenotabank</span></p>',
-      '<p><span class="nohy">wearenotabank auf GitHub</span></p>',
+      '<p><span>Kevin Scheeren</span></p>',
+      '<p><span class="nohy">Kevin Scheeren gründete</span></p>',
       '<p>Von <span class="nohy">Kevin</span> Scheeren</p>',
     ]) {
       expect(unwrappedTerms(bad), isNotEmpty, reason: bad);
@@ -176,15 +148,14 @@ void main() {
     // Names in attributes and scripts are no text.
     expect(
       unwrappedTerms(
-        '<a href="https://github.com/wearenotabank" title="Kevin Scheeren">x'
-        ' </a><script>{"name":"wearenotabank"}</script>',
+        '<a href="https://example.org/" title="Kevin Scheeren">x'
+        ' </a><script>{"name":"Kevin Scheeren"}</script>',
       ),
       isEmpty,
     );
   });
 
-  test('every wearenotabank, viem_dart and Kevin Scheeren is wrapped, none '
-      'hyphenated', () {
+  test('every Kevin Scheeren is wrapped, none hyphenated', () {
     final hits = <String>[];
     var wrapped = 0;
     for (final f in _textFiles().where((f) => f.path.endsWith('.html'))) {
@@ -193,51 +164,50 @@ void main() {
       wrapped += RegExp('class="(mark )?nohy"').allMatches(html).length;
     }
     expect(hits, isEmpty);
-    // Home (both languages) and Contact carry the name several times, Home
-    // viem_dart, the Impressum the founder's name.
-    expect(wrapped, greaterThanOrEqualTo(12));
+    // The Impressum carries the founder's name, the H1s their mark.
+    expect(wrapped, greaterThanOrEqualTo(4));
     final css = File('$_buildDir/site.css').readAsStringSync();
     expect(RegExp(r'\.nohy\s*\{[^}]*\bhyphens:\s*none').hasMatch(css), isTrue);
   });
 
   test('noHyphen wraps the words and leaves the rest as text', () {
-    expect(noHyphenTerms, ['wearenotabank', 'viem_dart', 'Kevin Scheeren']);
-    final parts = noHyphen('Hi wearenotabank, viem_dart, Kevin Scheeren.');
-    expect(parts, hasLength(7));
+    expect(noHyphenTerms, ['Kevin Scheeren']);
+    final parts = noHyphen('Hi Kevin Scheeren.');
+    expect(parts, hasLength(3));
     expect(noHyphen('nothing to wrap'), hasLength(1));
     expect(noHyphen(''), isEmpty);
   });
 
-  test('D3: the description and the paragraph carry the business object', () {
+  test('the head and the statement carry the business object and no name', () {
     final object = {
-      Lang.de: RegExp('Software|Smart Contracts|Werkzeuge'),
-      Lang.en: RegExp('software|smart contracts|developer tools'),
+      Lang.de: RegExp('Software|Smart Contracts|[Ww]erkzeuge'),
+      Lang.en: RegExp('software|smart contracts|[Dd]eveloper tools'),
     };
     for (final lang in Lang.values) {
       final html = builtHtml(PageKey.home, lang);
       final description = RegExp('<meta name="description" content="([^"]*)"')
           .firstMatch(html)![1]!;
-      expect(description, contains('wearenotabank'));
+      // No product leads the page (owner's ruling of 2026-12-21): the
+      // description, the eyebrow, the H1 and the paragraph name none.
+      expect(description, isNot(contains('wearenotabank')));
       expect(description, matches(object[lang]!), reason: lang.code);
       // The share tags repeat it; the share image carries the eyebrow.
       expect(
         html,
         contains('<meta property="og:description" content="$description"/>'),
       );
-      // The first paragraph, directly under the H1, names it too.
-      final paragraph = mainBlocks(html)[2];
-      expect(paragraph, matches(object[lang]!), reason: lang.code);
-      // The name sits in the same paragraph as its object.
-      expect(paragraph, contains('wearenotabank'));
-      // And so does the title's neighbour: the eyebrow names the studio kind.
-      expect(
-        mainBlocks(html).first,
-        matches(RegExp('studio', caseSensitive: false)),
-      );
+      final blocks = mainBlocks(html);
+      for (final block in blocks.take(3)) {
+        expect(block, isNot(contains('wearenotabank')), reason: block);
+      }
+      // The H1 carries the object; the paragraph points to the products.
+      expect(blocks[1], matches(object[lang]!), reason: lang.code);
+      // The eyebrow names the studio kind.
+      expect(blocks.first, matches(RegExp('studio', caseSensitive: false)));
     }
   });
 
-  test('D5, D6, D8: no banking vocabulary, no currency or bank imagery', () {
+  test('no banking vocabulary, no currency or bank imagery', () {
     final banking = RegExp(
       r'\bBank(en|ing)?\b|Konto|Einlage|Zinsen|Sparen|IBAN|Girocard|'
       r'\baccount\b|deposit|interest|savings|credit card|\bIBAN\b|€|&euro;|'
@@ -257,9 +227,7 @@ void main() {
             .firstMatch(html)![1]!,
       ];
       for (final block in [...head, ...mainBlocks(html)]) {
-        // "wearenotabank" is the one word that holds "bank"; D2 covers it.
-        final rest = block.replaceAll('wearenotabank', '');
-        for (final m in banking.allMatches(rest)) {
+        for (final m in banking.allMatches(block)) {
           hits.add('${route.path}: "${m[0]}" in "$block"');
         }
       }
