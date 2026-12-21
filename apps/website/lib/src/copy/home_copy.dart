@@ -39,7 +39,8 @@ typedef ProductEntry = ({
 
 /// The products the fact sheet can list.
 enum ProductKey {
-  /// The auditor-package viewer, a page of this site.
+  /// Logbuch, which opens annual accounts in the browser; a page of this
+  /// site.
   logbuch,
 
   /// The money app, before its launch; its own site is volyt.de.
@@ -87,16 +88,18 @@ typedef HomeCopy = ({
   String contactLabel,
 });
 
+// "Financial statements", not "annual accounts": the products share a row,
+// and wearenotabank D5 keeps "account" off it (regulated_language_test).
 const ProductEntry _logbuchEn = (
   key: ProductKey.logbuch,
   name: 'Logbuch',
-  object: 'Viewer for auditor packages',
+  object: 'Financial statements with every figure traced to its voucher',
   status: 'Demo in the browser',
 );
 const ProductEntry _logbuchDe = (
   key: ProductKey.logbuch,
   name: 'Logbuch',
-  object: 'Viewer für Prüfungspakete',
+  object: 'Jahresabschluss, jede Zahl bis zum Beleg nachvollziehbar',
   status: 'Demo im Browser',
 );
 

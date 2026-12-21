@@ -61,20 +61,22 @@ const Map<PageKey, Map<Lang, PageMeta>> pageMeta = {
   },
   PageKey.auditorPackage: {
     Lang.en: (
-      title: 'Logbuch, the auditor package viewer | Cube Algos',
+      title: 'Logbuch: annual accounts in the browser | Cube Algos',
       description:
-          'Open an auditor package in your browser with Logbuch: two examples '
-          'from an invented company, or your own .auditpkg file. Nothing is '
+          "Logbuch opens a company's annual accounts in your browser and "
+          'traces every figure to its voucher. Try two examples from an '
+          'invented company, or a Logbuch file of your own. Nothing is '
           'uploaded.',
-      h1: 'Logbuch: look inside an auditor package.',
+      h1: 'Logbuch: follow every figure in the annual accounts to its voucher.',
     ),
     Lang.de: (
-      title: 'Logbuch, der Prüfungspaket-Viewer | Cube Algos',
+      title: 'Logbuch: Jahresabschluss im Browser | Cube Algos',
       description:
-          'Ein Prüfungspaket mit Logbuch im Browser öffnen: zwei Beispiele '
-          'einer erfundenen Firma oder Ihre eigene .auditpkg-Datei. Nichts '
+          'Logbuch öffnet den Jahresabschluss einer Firma im Browser und '
+          'führt jede Zahl auf ihren Beleg zurück. Probieren Sie zwei '
+          'erfundene Beispiele aus oder Ihre eigene Logbuch-Datei. Nichts '
           'wird hochgeladen.',
-      h1: 'Logbuch: ein Prüfungspaket von innen ansehen.',
+      h1: 'Logbuch: jede Zahl im Jahresabschluss bis zu ihrem Beleg verfolgen.',
     ),
   },
   PageKey.blog: {

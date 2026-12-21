@@ -10,6 +10,9 @@ All notable changes to `blog` are documented in this file. The format follows
 
 ### Added
 
+- `tool/check_built.dart` fails a page that says Logbuch's internal file name („Prüfungspaket",
+  "auditor package", „auditpkg-Datei", "auditpkg file") in its text or attributes (owner, 2026-12-21).
+
 - Every post and every language home gets a 1200 × 630 PNG share card beside the SVG, written by
   `tool/emit_static.dart` (and so by `tool/build.dart`) with headless Chrome or Chromium from `CHROME` or
   `PATH`, in the self-hosted Onest and DM Mono and the token colours. `og:image`, `twitter:image` and the
