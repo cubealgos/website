@@ -110,8 +110,8 @@ void main() {
     ]);
     expect(
       retiredIn(
-        '<h1>Logbuch: look inside an auditor package.</h1>'
-        '<p>Viewer für Prüfungspakete</p>'
+        '<h1>Logbuch: look inside an auditor package.</h1> '
+        '<p>Viewer für Prüfungspakete</p> '
         '<meta name="description" content="your own .auditpkg file">',
       ),
       ['Prüfungspaket', 'auditor package', 'auditpkg file'],
@@ -119,8 +119,8 @@ void main() {
     // A path or a file type is no copy.
     expect(
       retiredIn(
-        '<a href="/en/auditor-package/">Logbuch</a>'
-        '<input type="file" accept=".auditpkg,application/zip">'
+        '<a href="/en/auditor-package/">Logbuch</a> '
+        '<input type="file" accept=".auditpkg,application/zip"> '
         '<p>Oder ziehen Sie eine Logbuch-Datei auf die Seite.</p>',
       ),
       isEmpty,
