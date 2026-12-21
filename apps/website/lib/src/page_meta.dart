@@ -3,10 +3,10 @@
 /// Title, meta description and H1 of every page.
 ///
 /// Titles and descriptions come from the brand copy (brand decisions 56, 58
-/// and 59). Home describes the fintech software studio and its two fields
-/// in parallel form, with no product and no stack name (owner's ruling of
-/// 2026-12-21). [pageMetaUnnamed] holds the wording that differs in the
-/// state in which the site does not name wearenotabank ([namesProduct]).
+/// and 59). Home's head carries the owner's line of 2026-12-21, which names
+/// only the field: no product, no product's job, no stack. [pageMetaUnnamed]
+/// holds the wording that differs in the state in which the site does not
+/// name wearenotabank ([namesProduct]).
 library;
 
 import 'package:website/src/content/site_content.dart';
@@ -24,18 +24,22 @@ const Map<PageKey, Map<Lang, PageMeta>> pageMeta = {
     Lang.en: (
       title: 'Cube Algos UG | Fintech software studio in Heinsberg',
       description:
-          'Cube Algos is a fintech software studio. We build software that '
-          'makes accounting traceable and software that connects '
-          'applications to blockchains.',
-      h1: 'We build our own software for accounting and blockchains.',
+          'Cube Algos is a fintech software studio in Heinsberg. We build '
+          'software for traditional finance and for finance on the '
+          'blockchain.',
+      h1:
+          'We build software for traditional finance and for finance on the '
+          'blockchain.',
     ),
     Lang.de: (
       title: 'Cube Algos UG | Fintech-Softwarestudio in Heinsberg',
       description:
-          'Cube Algos ist ein Fintech-Softwarestudio: Wir bauen Software, die '
-          'Buchhaltung nachvollziehbar macht, und Software, die Anwendungen '
-          'mit Blockchains verbindet.',
-      h1: 'Wir bauen eigene Software für Buchhaltung und Blockchains.',
+          'Cube Algos ist ein Fintech-Softwarestudio aus Heinsberg. Wir '
+          'entwickeln Software für das klassische Finanzwesen und für '
+          'Finanzen auf der Blockchain.',
+      h1:
+          'Wir entwickeln Software für das klassische Finanzwesen und für '
+          'Finanzen auf der Blockchain.',
     ),
   },
   PageKey.contact: {

@@ -25,21 +25,14 @@ void main() {
     expect(org['email'], 'hello@cubealgos.de');
     expect(org['logo'], 'https://cubealgos.de/brand/logo/mark.svg');
     expect(org['sameAs'], ['https://www.linkedin.com/company/cubealgos/']);
-    // The studio describes itself first, with both fields and no product.
+    // The studio describes itself by its field alone, with no product.
     expect(
       org['description'],
-      'Cube Algos is a fintech software studio. We build software that makes '
-      'accounting traceable and software that connects applications to '
-      'blockchains.',
+      'Cube Algos is a fintech software studio in Heinsberg. We build '
+      'software for traditional finance and for finance on the blockchain.',
     );
-    // wearenotabank is a product of the studio, not the same entity: a brand,
-    // with its object (regulatory edit E-C-4), and never in sameAs.
-    expect(org['brand'], {
-      '@type': 'Brand',
-      'name': 'wearenotabank',
-      'url': 'https://github.com/wearenotabank',
-      'description': 'Developer tools for EVM chains',
-    });
+    // No product is the brand: the products are equal examples on the page.
+    expect(org, isNot(contains('brand')));
     expect(
       File('web/brand/logo/mark.svg').existsSync(),
       isTrue,
@@ -47,27 +40,17 @@ void main() {
     );
   });
 
-  test('without the product named, the Organization has no brand', () {
-    final org = organizationJsonLd(productNamed: false);
-    expect(org, isNot(contains('brand')));
-    expect(jsonEncode(org), isNot(contains('notabank')));
-    expect(jsonEncode(org), isNot(contains(wearenotabankOrgUrl)));
-  });
-
-  test('a brand that is not wearenotabank with its object is rejected', () {
+  test('an Organization with a brand is rejected: no product singled out', () {
     final bad = {
       ...organizationJsonLd(),
       'brand': {
         '@type': 'Brand',
-        'name': 'Wearenotabank',
+        'name': 'wearenotabank',
         'url': wearenotabankOrgUrl,
       },
     };
-    expect(organizationProblems(bad), [
-      'brand is not the wearenotabank Brand with its description',
-    ]);
-    final missing = {...organizationJsonLd()}..remove('brand');
-    expect(organizationProblems(missing), ['missing brand']);
+    expect(organizationProblems(bad), ['brand is set']);
+    expect(jsonEncode(organizationJsonLd()), isNot(contains('notabank')));
   });
 
   test('an Organization without name or on another host is rejected', () {

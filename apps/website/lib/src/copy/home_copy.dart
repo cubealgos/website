@@ -4,17 +4,18 @@
 /// "Steckbrief" (brand decisions 56, 58 and 59; all rights reserved).
 /// Components render it, tests compare the built pages against it.
 ///
-/// The self-description follows the owner's ruling of 2026-12-21: Cube Algos
-/// is a fintech software studio, and its two fields, accounting and
-/// blockchains, are named in parallel form, at the same level and by what the
-/// software does. No product and no stack name is in the eyebrow, the H1 or
-/// the paragraph; the products are equal examples in the fact sheet. The copy
-/// offers no client work, names no price and claims nothing a product does
-/// not back today (no tax, no audit).
+/// The self-description is the owner's line of 2026-12-21, verbatim: Cube
+/// Algos is a fintech software studio that builds software for traditional
+/// finance and for finance on the blockchain. The eyebrow, the H1 and the
+/// paragraph name only the field: no product, no product's job and no stack
+/// (`test/self_description_test.dart` fails on any of them). The products
+/// are equal examples in the fact sheet, each in the same shape: name, one
+/// line in its own field's terms, status, link. The copy offers no client
+/// work, names no price and claims nothing a product does not back today.
 ///
 /// The page exists in two states ([namesProduct]). They differ only in the
-/// Produkte row: named, it lists Logbuch and wearenotabank; unnamed, Logbuch
-/// alone. Everything that differs is a field here.
+/// Produkte row: named, it lists wearenotabank too. Everything that differs
+/// is a field here.
 library;
 
 import 'package:website/src/outbound.dart';
@@ -28,13 +29,21 @@ typedef Headline = ({String pre, String mark, String post});
 String headlineText(Headline h) => '${h.pre}${h.mark}${h.post}';
 
 /// A product in the fact sheet: which one (the page knows its link), its
-/// name, and what it is, on its own line under the name.
-typedef ProductEntry = ({ProductKey key, String name, String object});
+/// name, what it is in its own field's terms, and where it stands today.
+typedef ProductEntry = ({
+  ProductKey key,
+  String name,
+  String object,
+  String status,
+});
 
 /// The products the fact sheet can list.
 enum ProductKey {
   /// The auditor-package viewer, a page of this site.
   logbuch,
+
+  /// The money app, before its launch; its own site is volyt.de.
+  volyt,
 
   /// The GitHub organisation of the developer tools (wearenotabank
   /// `DEC-082`: the name always in lower case, D2, and never without its
@@ -44,15 +53,17 @@ enum ProductKey {
 
 /// All copy of the home page in one language.
 typedef HomeCopy = ({
-  /// The label: "Fintech-Softwarestudio", with the place.
+  /// The label: "Fintech-Softwarestudio", with the place; the first sentence
+  /// of the owner's line.
   String eyebrow,
 
-  /// The H1: our own software for both fields; the mark is on "our own", the
-  /// one word that belongs to neither field.
+  /// The H1: the second sentence of the owner's line, both fields in one
+  /// sentence; the mark is on "software", the one word that belongs to
+  /// neither field.
   Headline h1,
 
-  /// The paragraph under the H1, directly, at every width: one sentence per
-  /// field, in the same form, each saying what the software does there.
+  /// The paragraph under the H1, directly, at every width: it points to the
+  /// products as examples and names none of them.
   String lede,
 
   /// The label of the primary button, to the contact page.
@@ -79,69 +90,87 @@ typedef HomeCopy = ({
 const ProductEntry _logbuchEn = (
   key: ProductKey.logbuch,
   name: 'Logbuch',
-  object: 'Viewer for auditor packages, as a demo in the browser',
+  object: 'Viewer for auditor packages',
+  status: 'Demo in the browser',
 );
 const ProductEntry _logbuchDe = (
   key: ProductKey.logbuch,
   name: 'Logbuch',
-  object: 'Viewer für Prüfungspakete, als Demo im Browser',
+  object: 'Viewer für Prüfungspakete',
+  status: 'Demo im Browser',
+);
+
+// Volyt is described only with what its own pre-launch site says
+// (volyt.de, 2026-12-21: "Your money. Only you can move it." and "Volyt is
+// not available yet."). Its code is closed; nothing here comes from it.
+const ProductEntry _volytEn = (
+  key: ProductKey.volyt,
+  name: 'Volyt',
+  object: 'App for your money that only you can move',
+  status: 'Not available yet',
+);
+const ProductEntry _volytDe = (
+  key: ProductKey.volyt,
+  name: 'Volyt',
+  object: 'App für Ihr Geld, das nur Sie bewegen können',
+  status: 'Noch nicht erhältlich',
 );
 
 /// The home copy per language.
 const Map<Lang, HomeCopy> homeCopy = {
   Lang.en: (
-    eyebrow: 'Fintech software studio in Heinsberg, Germany',
+    eyebrow: 'Fintech software studio in Heinsberg',
     h1: (
       pre: 'We build ',
-      mark: 'our own',
-      post: ' software for accounting and blockchains.',
+      mark: 'software',
+      post: ' for traditional finance and for finance on the blockchain.',
     ),
-    lede:
-        'For accounting, we build software that makes a set of annual '
-        'accounts traceable. For blockchains, we build software that '
-        'connects applications to smart contracts.',
+    lede: 'Our products are examples of both.',
     contactLink: 'Write to us',
     sheetTitle: 'At a glance',
     productLabel: 'Products',
     products: [
       _logbuchEn,
+      _volytEn,
       (
         key: ProductKey.wearenotabank,
         name: 'wearenotabank',
-        object: 'Developer tools for EVM chains, among them viem_dart',
+        object: 'Developer tools for EVM chains',
+        status: 'viem_dart is open source',
       ),
     ],
-    productsUnnamed: [_logbuchEn],
+    productsUnnamed: [_logbuchEn, _volytEn],
     focusLabel: 'Focus',
-    focus: 'Accounting · Blockchains',
+    focus: 'Traditional finance · Finance on the blockchain',
     blogLabel: 'Blog',
     contactLabel: 'Contact',
   ),
   Lang.de: (
     eyebrow: 'Fintech-Softwarestudio aus Heinsberg',
     h1: (
-      pre: 'Wir bauen ',
-      mark: 'eigene',
-      post: ' Software für Buchhaltung und Blockchains.',
+      pre: 'Wir entwickeln ',
+      mark: 'Software',
+      post:
+          ' für das klassische Finanzwesen und für Finanzen auf der '
+          'Blockchain.',
     ),
-    lede:
-        'Für die Buchhaltung bauen wir Software, die einen Jahresabschluss '
-        'nachvollziehbar macht. Für Blockchains bauen wir Software, die '
-        'Anwendungen mit Smart Contracts verbindet.',
+    lede: 'Unsere Produkte sind Beispiele für beides.',
     contactLink: 'Schreiben Sie uns',
     sheetTitle: 'Steckbrief',
     productLabel: 'Produkte',
     products: [
       _logbuchDe,
+      _volytDe,
       (
         key: ProductKey.wearenotabank,
         name: 'wearenotabank',
-        object: 'Entwicklerwerkzeuge für EVM-Chains, darunter viem_dart',
+        object: 'Entwicklerwerkzeuge für EVM-Chains',
+        status: 'viem_dart ist Open Source',
       ),
     ],
-    productsUnnamed: [_logbuchDe],
+    productsUnnamed: [_logbuchDe, _volytDe],
     focusLabel: 'Schwerpunkt',
-    focus: 'Buchhaltung · Blockchains',
+    focus: 'Klassisches Finanzwesen · Finanzen auf der Blockchain',
     blogLabel: 'Blog',
     contactLabel: 'Kontakt',
   ),

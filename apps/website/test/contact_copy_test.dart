@@ -122,8 +122,9 @@ void main() {
           contactCopy[lang]!.topics.first.text,
           contains(
             lang == Lang.de
-                ? 'in der Buchhaltung oder auf Blockchains'
-                : 'in accounting or on blockchains',
+                ? 'im klassischen Finanzwesen oder bei Finanzen auf der '
+                      'Blockchain'
+                : 'in traditional finance or in finance on the blockchain',
           ),
         );
         // Integrations point to the repositories of the product, in public.

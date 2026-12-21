@@ -68,7 +68,7 @@ body{background:$paper;color:$ink;font-family:Onest,sans-serif;position:relative
 .logo{position:absolute;left:80px;top:72px;width:268px;height:64px;color:$ink}
 .logo svg{width:100%;height:100%;display:block}
 .eyebrow{position:absolute;left:80px;top:168px;width:1000px;font-family:"DM Mono",monospace;font-size:22px;line-height:1.3;letter-spacing:0.08em;text-transform:uppercase;color:$muted}
-h1{position:absolute;left:80px;top:256px;width:1040px;font-weight:800;font-size:72px;line-height:1.1;letter-spacing:-0.02em}
+h1{position:absolute;left:80px;top:256px;width:1040px;font-weight:800;font-size:56px;line-height:1.15;letter-spacing:-0.02em}
 .rule{position:absolute;left:80px;bottom:112px;width:176px;height:12px;background:$navy}
 .url{position:absolute;left:80px;bottom:52px;font-family:"DM Mono",monospace;font-size:26px;color:$muted}
 </style></head><body>

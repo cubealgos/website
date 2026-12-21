@@ -143,7 +143,7 @@ void main() {
         ).allMatches(html))
           m[1],
       ];
-      // The H1 marks "eigene" / "our own"; a mark that touched the name would
+      // The H1 marks "Software" / "software"; a mark that touched the name would
       // have to cover the whole word.
       expect(marks, [homeCopy[lang]!.h1.mark], reason: lang.code);
       for (final mark in marks) {
@@ -231,7 +231,8 @@ void main() {
       for (final block in blocks.take(3)) {
         expect(block, isNot(contains('wearenotabank')), reason: block);
       }
-      expect(blocks[2], matches(object[lang]!), reason: lang.code);
+      // The H1 carries the object; the paragraph points to the products.
+      expect(blocks[1], matches(object[lang]!), reason: lang.code);
       // The eyebrow names the studio kind.
       expect(blocks.first, matches(RegExp('studio', caseSensitive: false)));
       // In the fact sheet the name is directly followed by its object.

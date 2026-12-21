@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
-/// The only links to other sites the built pages may carry (decision 58 and
-/// the studio's LinkedIn page): the GitHub organisation of wearenotabank, the
-/// studio's LinkedIn company page and the source of the auditor-package viewer
-/// in this public repository. They are plain `<a href>` links and
+/// The only links to other sites the built pages may carry (decision 58, the
+/// studio's LinkedIn page and the owner's list of products of 2026-12-21):
+/// the GitHub organisation of wearenotabank, the pre-launch site of Volyt,
+/// the studio's LinkedIn company page and the source of the auditor-package
+/// viewer in this public repository. They are plain `<a href>` links and
 /// nothing else: `html_check` and the built-output test allow exactly these
 /// URLs as the `href` of an `<a>` and still fail on any other foreign link,
 /// and on any foreign `src`, `srcset`, `url()` or form action (a link is not a
@@ -17,6 +18,9 @@ import 'package:website/src/redirects.dart';
 
 /// The GitHub organisation of wearenotabank, the studio's product.
 const wearenotabankOrgUrl = 'https://github.com/wearenotabank';
+
+/// The pre-launch site of Volyt, the studio's money app.
+const volytUrl = 'https://volyt.de/';
 
 /// The studio's LinkedIn company page.
 const linkedinCompanyUrl = 'https://www.linkedin.com/company/cubealgos/';
@@ -42,6 +46,7 @@ const namesProduct = true;
 /// fragment, no other path).
 final Set<String> outboundUrls = {
   wearenotabankOrgUrl,
+  volytUrl,
   linkedinCompanyUrl,
   auditorViewerSourceUrl,
   for (final r in movedPosts) ?r.movedTo,

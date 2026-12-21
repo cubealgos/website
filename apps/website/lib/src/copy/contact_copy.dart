@@ -49,8 +49,9 @@ const Map<Lang, ContactCopy> contactCopy = {
       (
         lead: 'Collaboration.',
         text:
-            'You are building something related, in accounting or on '
-            'blockchains, and want to work with us on something public.',
+            'You are building something related, in traditional finance or '
+            'in finance on the blockchain, and want to work with us on '
+            'something public.',
       ),
       (
         lead: 'Integrations.',
@@ -71,8 +72,9 @@ const Map<Lang, ContactCopy> contactCopy = {
       (
         lead: 'Collaboration.',
         text:
-            'You are building something related, in accounting or on '
-            'blockchains, and want to work with us on something public.',
+            'You are building something related, in traditional finance or '
+            'in finance on the blockchain, and want to work with us on '
+            'something public.',
       ),
       (
         lead: 'Integrations.',
@@ -109,9 +111,9 @@ const Map<Lang, ContactCopy> contactCopy = {
       (
         lead: 'Zusammenarbeit.',
         text:
-            'Sie bauen an etwas Verwandtem, in der Buchhaltung oder auf '
-            'Blockchains, und möchten mit uns an einer öffentlichen Arbeit '
-            'ansetzen.',
+            'Sie bauen an etwas Verwandtem, im klassischen Finanzwesen oder '
+            'bei Finanzen auf der Blockchain, und möchten mit uns an einer '
+            'öffentlichen Arbeit ansetzen.',
       ),
       (
         lead: 'Integrationen.',
@@ -133,9 +135,9 @@ const Map<Lang, ContactCopy> contactCopy = {
       (
         lead: 'Zusammenarbeit.',
         text:
-            'Sie bauen an etwas Verwandtem, in der Buchhaltung oder auf '
-            'Blockchains, und möchten mit uns an einer öffentlichen Arbeit '
-            'ansetzen.',
+            'Sie bauen an etwas Verwandtem, im klassischen Finanzwesen oder '
+            'bei Finanzen auf der Blockchain, und möchten mit uns an einer '
+            'öffentlichen Arbeit ansetzen.',
       ),
       (
         lead: 'Integrationen.',

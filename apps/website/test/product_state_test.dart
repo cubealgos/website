@@ -48,7 +48,7 @@ void main() {
       late String html;
       setUp(() async => html = await _shell(PageKey.home, lang, named: true));
 
-      test('only the Produkte row names the product, beside Logbuch', () {
+      test('only the Produkte row names the product, beside the others', () {
         final c = homeCopy[lang]!;
         expect(
           html,
@@ -67,6 +67,7 @@ void main() {
         expect(html, contains('<dt>${c.productLabel}</dt>'));
         expect(homeProducts(lang).map((e) => e.name), [
           'Logbuch',
+          'Volyt',
           'wearenotabank',
         ]);
       });
@@ -80,7 +81,7 @@ void main() {
     });
 
     group('unnamed, ${lang.code}', () {
-      test('Home: same statement, Logbuch alone in the Produkte row', () async {
+      test('Home: same statement, the other products in the row', () async {
         final c = homeCopy[lang]!;
         final home = await renderHtml(
           HomePage(lang: lang, content: fixtureContent(), productNamed: false),
@@ -106,12 +107,13 @@ void main() {
         expect('<dt>'.allMatches(home), hasLength(4));
         expect(homeProducts(lang, named: false).map((e) => e.name), [
           'Logbuch',
+          'Volyt',
         ]);
         expect(
           home,
           contains('href="${pathFor(PageKey.auditorPackage, lang)}"'),
         );
-        expect(home, isNot(contains('class="ext"')));
+        expect('class="ext"'.allMatches(home), hasLength(1), reason: 'Volyt');
         expect(home, isNot(matches(_brand)));
         expect(home, isNot(contains(wearenotabankOrgUrl)));
         expect(_text(home), contains(c.lede));
@@ -173,10 +175,7 @@ void main() {
       });
 
       test('the structured data has no brand', () {
-        expect(
-          jsonEncode(organizationJsonLd(productNamed: false)),
-          isNot(matches(_brand)),
-        );
+        expect(jsonEncode(organizationJsonLd()), isNot(matches(_brand)));
       });
     });
   }

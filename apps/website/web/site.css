@@ -626,12 +626,14 @@ nav a[aria-current="page"],
   font-weight: var(--font-weight-display);
 }
 
-/* The products are equal entries in one row, each its name and its object. */
+/* The products are equal entries in one row, each its name, its object and
+   its status. */
 .b-sheet .stack .b-sheet-product + .b-sheet-product {
   margin-top: var(--spacing-2);
 }
 
-.b-sheet .stack .b-sheet-object {
+.b-sheet .stack .b-sheet-object,
+.b-sheet .stack .b-sheet-status {
   margin: 0;
   text-wrap: balance;
   font-weight: normal;

@@ -47,18 +47,15 @@ class HomePage extends StatelessComponent {
         attrs: const {'type': 'application/ld+json'},
         [
           // `<` is escaped so the JSON can never close the script element.
-          RawText(
-            jsonEncode(organizationJsonLd(productNamed: productNamed))
-                .replaceAll('<', r'\u003c'),
-          ),
+          RawText(jsonEncode(organizationJsonLd()).replaceAll('<', r'\u003c')),
         ],
       ),
     ]);
   }
 
-  /// The statement: eyebrow, H1, the paragraph on both fields, and the one
-  /// button, to the contact page. No product leads here; the products are in
-  /// the fact sheet.
+  /// The statement: eyebrow, H1, the paragraph that points to the products,
+  /// and the one button, to the contact page. Only the field is named here;
+  /// the products are in the fact sheet.
   Component _statement(HomeCopy c) {
     final h1Copy = homeHeadline(lang);
     return el('div', classes: 'b-text', [
@@ -139,25 +136,28 @@ class HomePage extends StatelessComponent {
     );
   }
 
-  /// One product: its name as a link, and its object on its own line under
-  /// it, unlinked (a name in it, viem_dart, is never hyphenated). The name is
-  /// in a span: the renderer lays out an inline parent's content on one line,
-  /// so no space sits between the name and the arrow (inside the link it
-  /// would be underlined).
+  /// One product, in the same shape for each: its name as a link, then its
+  /// object and its status, each on its own line under it, unlinked (a name
+  /// in them, viem_dart, is never hyphenated). The name is in a span: the
+  /// renderer lays out an inline parent's content on one line, so no space
+  /// sits between the name and the arrow (inside the link it would be
+  /// underlined).
   Component _product(ProductEntry entry) {
-    final external = entry.key == ProductKey.wearenotabank;
+    final external = entry.key != ProductKey.logbuch;
     return div(classes: 'b-sheet-product', [
       span([
         a(
           [...noHyphen(entry.name), if (external) const _ExternalMark()],
           href: switch (entry.key) {
             ProductKey.logbuch => pathFor(PageKey.auditorPackage, lang),
+            ProductKey.volyt => volytUrl,
             ProductKey.wearenotabank => wearenotabankOrgUrl,
           },
           attributes: external ? const {'rel': 'noreferrer'} : null,
         ),
       ]),
       p(classes: 'b-sheet-object', noHyphen(entry.object)),
+      p(classes: 'b-sheet-status', noHyphen(entry.status)),
     ]);
   }
 

@@ -378,6 +378,7 @@ void main() {
     }
     expect(external, {
       wearenotabankOrgUrl,
+      volytUrl,
       linkedinCompanyUrl,
       auditorViewerSourceUrl,
     });

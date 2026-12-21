@@ -12,6 +12,7 @@ import 'dart:io';
 
 import 'package:test/test.dart';
 import 'package:website/src/content/site_content.dart';
+import 'package:website/src/copy/home_copy.dart';
 import 'package:website/src/routes.dart';
 
 import 'support/page_text.dart';
@@ -96,4 +97,29 @@ void main() {
       isFalse,
     );
   });
+
+  // The product lines, Volyt's pre-launch line among them, in both states: the
+  // word list above, and no banking vocabulary (wearenotabank D5, which the
+  // products share a row with: no account, balance, deposit, credit,
+  // interest or card).
+  final banking = RegExp(
+    'Konto|Guthaben|Einlage|Kredit|Zins|Sparen|IBAN|Karte|Neobank|'
+    r'\baccount|balance|deposit|credit|interest|savings|\bcard\b|neobank',
+    caseSensitive: false,
+  );
+  for (final lang in Lang.values) {
+    test('the product lines of ${lang.code} pass the regulatory words', () {
+      final entries = {
+        ...homeProducts(lang),
+        ...homeProducts(lang, named: false),
+      };
+      expect(entries.map((e) => e.key), contains(ProductKey.volyt));
+      for (final e in entries) {
+        for (final text in [e.name, e.object, e.status]) {
+          expect(_forbidden[lang]!.hasMatch(text), isFalse, reason: text);
+          expect(banking.hasMatch(text), isFalse, reason: text);
+        }
+      }
+    });
+  }
 }

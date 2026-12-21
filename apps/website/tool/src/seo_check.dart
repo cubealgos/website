@@ -53,22 +53,9 @@ List<String> organizationProblems(Object? data) {
       out.add('$key is not on $siteOrigin');
     }
   }
-  final brand = data['brand'];
-  if (brand != null) {
-    if (!namesProduct) {
-      out.add('brand is set but the site does not name the product');
-    }
-    if (brand is! Map ||
-        brand['@type'] != 'Brand' ||
-        brand['name'] != 'wearenotabank' ||
-        brand['url'] != wearenotabankOrgUrl ||
-        brand['description'] is! String ||
-        (brand['description'] as String).isEmpty) {
-      out.add('brand is not the wearenotabank Brand with its description');
-    }
-  } else if (namesProduct) {
-    out.add('missing brand');
-  }
+  // No product is the organisation's brand: the products are equal
+  // examples on the page, none singled out (owner, 2026-12-21).
+  if (data.containsKey('brand')) out.add('brand is set');
   final sameAs = data['sameAs'];
   if (sameAs is List) {
     for (final v in sameAs) {
