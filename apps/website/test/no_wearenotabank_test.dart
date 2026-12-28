@@ -28,8 +28,12 @@ void main() {
   });
 
   for (final lang in Lang.values) {
-    test('${lang.code}: the products are Logbuch and Volyt', () {
-      expect(homeProducts(lang).map((e) => e.name), ['Logbuch', 'Volyt']);
+    test('${lang.code}: the products are Logbuch, Volyt and the library', () {
+      expect(homeProducts(lang).map((e) => e.name), [
+        'Logbuch',
+        'Volyt',
+        if (lang == Lang.de) 'Bibliothek' else 'Library',
+      ]);
       for (final e in homeProducts(lang)) {
         expect('${e.name} ${e.object} ${e.status}', isNot(matches(_gone)));
       }

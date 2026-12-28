@@ -360,7 +360,8 @@ void main() {
 
   test('no page links the founder, the studio org or anything else', () {
     // The founder's own site and profiles went with About (decision 59); Home
-    // links Volyt and the footer LinkedIn, the auditor-package page the
+    // links Logbuch and Volyt, the library page its nine websites, the footer
+    // LinkedIn, the auditor-package page the
     // source of its viewer. wearenotabank is linked nowhere (owner,
     // 2026-12-21).
     final href = RegExp('<a [^>]*href="(https://[^"]*)"');
@@ -379,7 +380,15 @@ void main() {
       }
       if (route.key != PageKey.post) external.addAll(urls);
     }
-    expect(external, {volytUrl, linkedinCompanyUrl, auditorViewerSourceUrl});
+    expect(external, {
+      volytUrl,
+      linkedinCompanyUrl,
+      auditorViewerSourceUrl,
+      for (final lang in Lang.values) ...[
+        logbuchUrl(lang),
+        for (final origin in libraryOrigins) libraryUrl(origin, lang),
+      ],
+    });
     for (final f in Directory(_buildDir).listSync(recursive: true)) {
       if (f is File && f.path.endsWith('.html')) {
         final html = f.readAsStringSync();
@@ -560,7 +569,7 @@ void main() {
       Lang.en: [
         'The German version of this page is legally authoritative.',
         'This website is served from a server in Germany. Cube Algos rents '
-            'the server from STRATO AG (Berlin) and operates it itself.',
+            'the server from STRATO GmbH (Berlin) and operates it itself.',
         'No access logs, no storage of IP addresses',
         'to write no access logs for this website',
         "Visitors' IP addresses are therefore not stored on this server.",
@@ -585,7 +594,7 @@ void main() {
         'We have not appointed a data protection officer.',
       ],
       Lang.de: [
-        'Den Server mietet Cube Algos bei der STRATO AG (Berlin) und '
+        'Den Server mietet Cube Algos bei der STRATO GmbH (Berlin) und '
             'betreibt ihn selbst.',
         'Keine Zugriffsprotokolle, keine Speicherung von IP-Adressen',
         'keine Zugriffsprotokolle (Access Logs) schreiben',

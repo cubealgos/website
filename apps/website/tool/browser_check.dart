@@ -57,6 +57,7 @@ const List<PageKey> _shotPages = [
   PageKey.post,
   PageKey.contact,
   PageKey.auditorPackage,
+  PageKey.library,
   PageKey.notFound,
 ];
 
