@@ -16,6 +16,7 @@ import 'support/page_text.dart';
 const List<PageKey> _voicePages = [
   PageKey.home,
   PageKey.contact,
+  PageKey.library,
   PageKey.notFound,
 ];
 

@@ -13,7 +13,9 @@
 /// line in its own field's terms, status, link. The copy offers no client
 /// work, names no price and claims nothing a product does not back today.
 ///
-/// The Produkte row lists Logbuch and Volyt. The site no longer names
+/// The Produkte row lists Logbuch, Volyt and the library, which is one entry
+/// for its nine websites; its page (`library_copy.dart`) lists them. The
+/// site no longer names
 /// wearenotabank (owner, 2026-12-21), and with it the second state of the
 /// page is gone.
 library;
@@ -38,12 +40,15 @@ typedef ProductEntry = ({
 
 /// The products the fact sheet can list.
 enum ProductKey {
-  /// Logbuch, which opens annual accounts in the browser; a page of this
-  /// site.
+  /// Logbuch, which opens annual accounts in the browser; its own site is
+  /// getlogbuch.de.
   logbuch,
 
   /// The money app, before its launch; its own site is volyt.de.
   volyt,
+
+  /// The library of sheets, code and guides; a page of this site.
+  library,
 }
 
 /// All copy of the home page in one language.
@@ -68,8 +73,8 @@ typedef HomeCopy = ({
   String sheetTitle,
   String productLabel,
 
-  /// The products, in alphabetical order: equal examples, none set above
-  /// the other.
+  /// The products, equal examples in the same shape: the two applications in
+  /// alphabetical order, then the library.
   List<ProductEntry> products,
   String focusLabel,
 
@@ -111,6 +116,21 @@ const ProductEntry _volytDe = (
   status: 'Noch nicht erhältlich',
 );
 
+const ProductEntry _libraryEn = (
+  key: ProductKey.library,
+  name: 'Library',
+  object: 'Spreadsheets, code and guides for people who work with numbers',
+  status: 'Nine websites',
+);
+const ProductEntry _libraryDe = (
+  key: ProductKey.library,
+  name: 'Bibliothek',
+  object:
+      'Excel-Tabellen, Code und Anleitungen für alle, die mit Zahlen '
+      'arbeiten',
+  status: 'Neun Websites',
+);
+
 /// The home copy per language.
 const Map<Lang, HomeCopy> homeCopy = {
   Lang.en: (
@@ -124,7 +144,7 @@ const Map<Lang, HomeCopy> homeCopy = {
     contactLink: 'Write to us',
     sheetTitle: 'At a glance',
     productLabel: 'Products',
-    products: [_logbuchEn, _volytEn],
+    products: [_logbuchEn, _volytEn, _libraryEn],
     focusLabel: 'Focus',
     focus: 'Traditional finance · Finance on the blockchain',
     blogLabel: 'Blog',
@@ -143,7 +163,7 @@ const Map<Lang, HomeCopy> homeCopy = {
     contactLink: 'Schreiben Sie uns',
     sheetTitle: 'Steckbrief',
     productLabel: 'Produkte',
-    products: [_logbuchDe, _volytDe],
+    products: [_logbuchDe, _volytDe, _libraryDe],
     focusLabel: 'Schwerpunkt',
     focus: 'Klassisches Finanzwesen · Finanzen auf der Blockchain',
     blogLabel: 'Blog',

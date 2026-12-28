@@ -76,6 +76,7 @@ language switch, hreflang alternates and canonical URLs all derive from it.
 | About (retired: a redirect page to Home, see `docs/redirects.md`) | `/ueber/` | `/en/about/` |
 | Contact | `/kontakt/` | `/en/contact/` |
 | Auditor package (the demo viewer) | `/pruefungspaket/` | `/en/auditor-package/` |
+| Library (its nine websites) | `/bibliothek/` | `/en/library/` |
 | Impressum | `/impressum/` | `/en/impressum/` |
 | Datenschutz | `/datenschutz/` | `/en/datenschutz/` |
 | 404 | `/404.html` | `/en/404.html` |

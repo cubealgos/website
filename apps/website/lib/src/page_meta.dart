@@ -75,6 +75,23 @@ const Map<PageKey, Map<Lang, PageMeta>> pageMeta = {
       h1: 'Logbuch: jede Zahl im Abschluss bis zu ihrem Beleg verfolgen.',
     ),
   },
+  PageKey.library: {
+    Lang.en: (
+      title: 'Library: spreadsheets, code and guides | Cube Algos',
+      description:
+          'Spreadsheets, TypeScript code and guides for people who work with '
+          'numbers, shown on nine websites. One membership opens everything.',
+      h1: 'One library, nine websites.',
+    ),
+    Lang.de: (
+      title: 'Bibliothek: Tabellen, Code und Anleitungen | Cube Algos',
+      description:
+          'Excel-Tabellen, TypeScript-Code und Anleitungen für alle, die mit '
+          'Zahlen arbeiten, auf neun Websites. Eine Mitgliedschaft öffnet '
+          'alles.',
+      h1: 'Eine Bibliothek, neun Websites.',
+    ),
+  },
   PageKey.blog: {
     Lang.en: (
       title: 'Blog | Cube Algos',
@@ -158,6 +175,7 @@ PageMeta metaFor(Route route, SiteContent content) {
     case PageKey.home ||
         PageKey.contact ||
         PageKey.auditorPackage ||
+        PageKey.library ||
         PageKey.blog ||
         PageKey.impressum ||
         PageKey.datenschutz ||

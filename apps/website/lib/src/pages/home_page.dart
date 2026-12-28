@@ -133,14 +133,15 @@ class HomePage extends StatelessComponent {
   /// sits between the name and the arrow (inside the link it would be
   /// underlined).
   Component _product(ProductEntry entry) {
-    final external = entry.key != ProductKey.logbuch;
+    final external = entry.key != ProductKey.library;
     return div(classes: 'b-sheet-product', [
       span([
         a(
-          [...noHyphen(entry.name), if (external) const _ExternalMark()],
+          [...noHyphen(entry.name), if (external) const ExternalMark()],
           href: switch (entry.key) {
-            ProductKey.logbuch => pathFor(PageKey.auditorPackage, lang),
+            ProductKey.logbuch => logbuchUrl(lang),
             ProductKey.volyt => volytUrl,
+            ProductKey.library => pathFor(PageKey.library, lang),
           },
           attributes: external ? const {'rel': 'noreferrer'} : null,
         ),
@@ -154,17 +155,4 @@ class HomePage extends StatelessComponent {
     dt([t(label)]),
     dd(value),
   ]);
-}
-
-/// The small diagonal arrow after a link that leaves the site. Decoration:
-/// the link's text already says where it goes.
-class _ExternalMark extends StatelessComponent {
-  const new();
-
-  @override
-  Component build(BuildContext context) => const RawText(
-    '<svg class="ext" viewBox="0 0 12 12" aria-hidden="true" '
-    'focusable="false"><path d="M3 1h8v8M11 1 1 11" fill="none" '
-    'stroke="currentColor" stroke-width="2"/></svg>',
-  );
 }

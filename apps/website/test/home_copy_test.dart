@@ -131,7 +131,7 @@ void main() {
 
       test('the outbound arrow is decoration, hidden from assistive tech', () {
         final arrows = RegExp('<svg class="ext"[^>]*>').allMatches(html);
-        expect(arrows, hasLength(1), reason: 'Volyt');
+        expect(arrows, hasLength(2), reason: 'Logbuch and Volyt');
         for (final m in arrows) {
           expect(m[0], contains('aria-hidden="true"'));
           expect(m[0], contains('focusable="false"'));
@@ -161,15 +161,22 @@ void main() {
 
       test('the products are equal entries in the same shape', () {
         final c = homeCopy[lang]!;
-        // All of the studio's products, alphabetical, none singled out; each
-        // the name as a link, then its object and its status on their own
+        // All of the studio's products, none singled out, the library last;
+        // each the name as a link, then its object and its status on their own
         // lines under it.
-        expect(c.products.map((e) => e.name), ['Logbuch', 'Volyt']);
+        expect(c.products.map((e) => e.name), [
+          'Logbuch',
+          'Volyt',
+          if (lang == Lang.de) 'Bibliothek' else 'Library',
+        ]);
         final compact = html.replaceAll(RegExp(r'>\s+<'), '><');
         String line(String cls, String text) => '<p class="$cls">$text</p>';
         String name(ProductEntry e) => switch (e.key) {
           ProductKey.logbuch =>
-            '<a href="${pathFor(PageKey.auditorPackage, lang)}">Logbuch</a>',
+            '<a rel="noreferrer" href="${logbuchUrl(lang)}">Logbuch<svg '
+                'class="ext"',
+          ProductKey.library =>
+            '<a href="${pathFor(PageKey.library, lang)}">${e.name}</a>',
           ProductKey.volyt =>
             '<a rel="noreferrer" href="$volytUrl">Volyt<svg class="ext"',
         };
@@ -190,7 +197,7 @@ void main() {
             reason: e.name,
           );
         }
-        expect('class="b-sheet-product"'.allMatches(html), hasLength(2));
+        expect('class="b-sheet-product"'.allMatches(html), hasLength(3));
         // wearenotabank and viem_dart are named nowhere (owner, 2026-12-21).
         expect(compact, isNot(contains('notabank')));
         expect(compact, isNot(contains('viem')));
@@ -330,7 +337,7 @@ void main() {
           ).allMatches(html))
             m[1]!,
         };
-        expect(hrefs, {volytUrl, linkedinCompanyUrl});
+        expect(hrefs, {volytUrl, logbuchUrl(lang), linkedinCompanyUrl});
         expect(html, contains('rel="noreferrer"'));
       });
     });
