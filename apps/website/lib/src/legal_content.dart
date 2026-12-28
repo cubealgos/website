@@ -205,7 +205,7 @@ const _datenschutzDe = LegalDoc(
     Section('2. Hosting', [
       Para([
         'Diese Website wird von einem Server in Deutschland ausgeliefert. '
-            'Den Server mietet Cube Algos bei der STRATO AG (Berlin) und '
+            'Den Server mietet Cube Algos bei der STRATO GmbH (Berlin) und '
             'betreibt ihn selbst. Sie ist dabei als Auftragsverarbeiterin für '
             'uns tätig; es gilt ihr Vertrag zur Auftragsverarbeitung.',
       ]),
@@ -375,7 +375,7 @@ const _datenschutzEn = LegalDoc(
     Section('2. Hosting', [
       Para([
         'This website is served from a server in Germany. Cube Algos rents '
-            'the server from STRATO AG (Berlin) and operates it itself. '
+            'the server from STRATO GmbH (Berlin) and operates it itself. '
             'It acts for us as a processor under its data processing '
             'agreement.',
       ]),

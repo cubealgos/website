@@ -174,3 +174,17 @@ List<Component> inlineLinks(String text, {String? linkClass}) {
 
 /// [text] as read aloud: the labels of its links, no URLs or markup.
 String plainText(String text) => plain(parseInline(text));
+
+/// The small diagonal arrow after a link that leaves the site. Decoration:
+/// the link's text already says where it goes.
+class ExternalMark extends StatelessComponent {
+  /// Creates the arrow.
+  const new({super.key});
+
+  @override
+  Component build(BuildContext context) => const RawText(
+    '<svg class="ext" viewBox="0 0 12 12" aria-hidden="true" '
+    'focusable="false"><path d="M3 1h8v8M11 1 1 11" fill="none" '
+    'stroke="currentColor" stroke-width="2"/></svg>',
+  );
+}

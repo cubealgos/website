@@ -38,6 +38,9 @@ enum PageKey {
   /// The auditor-package viewer with its two demo packages.
   auditorPackage,
 
+  /// The library: its nine websites.
+  library,
+
   /// The index of the posts. Built only when there is a post.
   blog,
 
@@ -68,6 +71,7 @@ const Map<PageKey, Map<Lang, String>> paths = {
     Lang.de: '/pruefungspaket/',
     Lang.en: '/en/auditor-package/',
   },
+  PageKey.library: {Lang.de: '/bibliothek/', Lang.en: '/en/library/'},
   PageKey.blog: {Lang.de: '/blog/', Lang.en: '/en/blog/'},
   PageKey.impressum: {Lang.de: '/impressum/', Lang.en: '/en/impressum/'},
   PageKey.datenschutz: {Lang.de: '/datenschutz/', Lang.en: '/en/datenschutz/'},
@@ -80,6 +84,7 @@ String routePath(PageKey key, Lang lang, [String? slug]) => switch (key) {
   PageKey.home ||
   PageKey.contact ||
   PageKey.auditorPackage ||
+  PageKey.library ||
   PageKey.blog ||
   PageKey.impressum ||
   PageKey.datenschutz ||

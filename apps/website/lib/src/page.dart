@@ -14,6 +14,7 @@ import 'package:website/src/pages/auditor_page.dart';
 import 'package:website/src/pages/blog_pages.dart';
 import 'package:website/src/pages/contact_page.dart';
 import 'package:website/src/pages/home_page.dart';
+import 'package:website/src/pages/library_page.dart';
 import 'package:website/src/pages/not_found_page.dart';
 import 'package:website/src/routes.dart';
 import 'package:website/src/seo.dart';
@@ -24,7 +25,8 @@ const Set<PageKey> revealPages = {PageKey.contact, PageKey.blog};
 
 /// The pages whose sections run edge to edge (`main.flush`): the ledger pages.
 /// The legal pages and the 404 pages keep the padded `<main>`; the home page
-/// is the business card and sets its own padding (`main.bc-main`).
+/// (the business card) and the library page set their own padding
+/// (`main.bc-main`).
 const Set<PageKey> flushPages = {PageKey.contact, PageKey.blog, PageKey.post};
 
 /// The page shell: `<html lang>`, title, description, canonical and hreflang
@@ -124,7 +126,7 @@ class PageShell extends StatelessComponent {
       main_(
         id: mainId,
         classes: switch (key) {
-          PageKey.home => 'bc-main',
+          PageKey.home || PageKey.library => 'bc-main',
           _ when flushPages.contains(key) => 'flush',
           _ => null,
         },
@@ -137,6 +139,7 @@ class PageShell extends StatelessComponent {
               PageKey.home => HomePage(lang: lang, content: content),
               PageKey.contact => ContactPage(lang: lang),
               PageKey.auditorPackage => AuditorPage(lang: lang),
+              PageKey.library => LibraryPage(lang: lang),
               PageKey.blog => BlogIndexPage(lang: lang, content: content),
               PageKey.post => PostPage(
                 post: content.postBySlug(lang, route.slug!)!,
