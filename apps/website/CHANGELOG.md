@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.7.0
+
 - **The library is the third product**, EN and DE: one entry in the fact sheet („Bibliothek" / "Library") leads to a page of its own at `/bibliothek/` and `/en/library/`, in the layout of Home, that lists the nine websites under spreadsheets, code and texts. German links lead to the German pages. The nine addresses join the outbound allow-list and are linked from this page only (#24).
 - **Logbuch links to its own site**, getlogbuch.de (English: `/en/`), instead of the demo page here. `/pruefungspaket/` and `/en/auditor-package/` are still built (#24).
 - Datenschutz: the hosting company is named STRATO GmbH, its present name; nothing else changes (#24).
